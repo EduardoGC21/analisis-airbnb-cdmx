@@ -64,11 +64,11 @@ Cada bloque dice qué se ve en la lámina y qué se dice. Las notas aparecen con
 
 **Decir.** Solo junto al estadio los que entraron piden claramente más: una mediana de 2,283 pesos por noche contra 1,677, es decir 36 por ciento más. De 6 km en adelante piden lo mismo o menos. Es el precio de lista, no el pagado, y solo lo comparamos dentro de junio.
 
-## 11 · 5 · ¿Y la vivienda? El aumento llegó a donde Airbnb ya pesaba más
+## 11 · 5 · ¿Y la vivienda? Donde Airbnb compite con la vivienda no es el estadio, es el centro
 
-**Ver.** A la izquierda, el mapa: en rojo, las 41 zonas que en marzo ya tenían 20 o más Airbnb completos por cada 1,000 viviendas. A la derecha, dos cuadrículas de 100 cuadros; cada cuadro es una vivienda. En rojo oscuro, las que eran Airbnb completo en marzo; en claro, las que se sumaron hasta junio.
+**Ver.** El mapa tiene dos lugares: en azul, las zonas a menos de 3 km del Estadio Azteca, donde vimos el efecto del Mundial; en rojo, las 41 zonas del centro que en marzo ya tenían más Airbnb. A la derecha, la misma medida para los dos y para la ciudad: alojamientos completos por cada 100 viviendas, en marzo (tono oscuro) y lo que se sumó hasta junio (tono claro). Las tres barras usan la misma escala.
 
-**Decir.** Esta lámina responde qué significa todo lo anterior para la vivienda. En las zonas rojas, de cada 100 viviendas, 7 ya eran un Airbnb completo en marzo; en junio eran 9. En el resto de la ciudad no llega ni a una de cada 100. Esas zonas tienen 6 por ciento de las viviendas y recibieron 53 por ciento de los anuncios que entraron. O sea, el aumento del Mundial no se repartió: se sumó donde la renta corta ya competía con quien vive ahí. Eso es lo que pide vigilar la meta 11.1, vivienda adecuada y asequible.
+**Decir.** Hasta aquí vimos que el Mundial se nota junto al estadio. Pero para la vivienda la pregunta es otra: ¿dónde ocupa Airbnb una parte grande de las casas? Junto al estadio, Airbnb se duplicó, de 0.3 a 0.6 por cada 100 viviendas; aun así apenas llega al promedio de la ciudad. En el centro ya eran 7 de cada 100 en marzo, y en junio 9. Ahí llegó más de la mitad de los anuncios que entraron. Entonces el crecimiento más rápido está junto al estadio, pero donde la renta corta compite con quien vive en la zona es el centro, y ahí es donde hay que vigilar la meta 11.1.
 
 ## 12 · Limitaciones
 
