@@ -327,48 +327,40 @@ P.append(lamina(
     f"""<div class="fig-sola relleno">{figura('fig:f08_precio_lamina', 2300)}</div>""",
     pie=f"Mediana por noche a menos de 3&nbsp;km: ${num(P_NV)} los que entraron contra ${num(P_YA)} los que ya estaban (+{DIF:.0f}&nbsp;%). Precio de lista de junio de 2026, no el pagado."))
 
-# 11 · ¿Y la vivienda? De cada 100 viviendas, cuántas son ya un Airbnb completo, en marzo y en junio
-_resto = [b for b in R["bandas"] if b["banda"] != "Muchos"]
-_rv = sum(b["viviendas"] for b in _resto)
-C_MAR, C_JUN = 100 * VM["comp_mar"] / VM["viviendas"], 100 * VM["comp_jun"] / VM["viviendas"]
-R_MAR, R_JUN = 100 * sum(b["comp_mar"] for b in _resto) / _rv, 100 * sum(b["comp_jun"] for b in _resto) / _rv
+# 11 · ¿Y la vivienda? El Mundial se ve junto al estadio, pero donde Airbnb compite con la vivienda es el centro
+E3 = R["viv_estadio"][0] if isinstance(R["viv_estadio"], list) else R["viv_estadio"]
+_viv = sum(b["viviendas"] for b in R["bandas"])
+FILAS_V = [  # nombre, detalle, marzo y junio por cada 100 viviendas, colores oscuro y claro
+    ("Centro", f"las {VM['zonas']} zonas en rojo · entraron {num(VM['entran'])} anuncios, {VM['ent']:.0f}&nbsp;% del total",
+     100 * VM["comp_mar"] / VM["viviendas"], 100 * VM["comp_jun"] / VM["viviendas"], "var(--presion)", "#f0a58f"),
+    ("Junto al estadio", f"a menos de 3&nbsp;km · entraron {num(E3['entran'])} anuncios",
+     100 * E3["comp_mar"] / E3["viviendas"], 100 * E3["comp_jun"] / E3["viviendas"], "var(--oferta)", "#9db6d1"),
+    ("Toda la ciudad", "promedio",
+     100 * sum(b["comp_mar"] for b in R["bandas"]) / _viv, 100 * sum(b["comp_jun"] for b in R["bandas"]) / _viv, "#6b7280", "#cfd3d9"),
+]
+TOPE_V = 10
 
 
-def reticula(mar, jun):
-    """100 cuadros = 100 viviendas. Oscuro: Airbnb completos en marzo; claro: los que se sumaron hasta junio."""
-    o = []
-    for i in range(100):
-        a = min(max(mar - i, 0), 1) * 100
-        b = min(max(jun - i, 0), 1) * 100
-        if a in (0, 100) and b in (0, 100):
-            col = "var(--presion)" if a == 100 else "#f0a58f" if b == 100 else "#e5e7eb"
-            o.append(f'<i style="background:{col}"></i>')
-        else:
-            o.append(f'<i style="background:linear-gradient(90deg,var(--presion) 0 {a:.0f}%,#f0a58f {a:.0f}% {b:.0f}%,#e5e7eb {b:.0f}% 100%)"></i>')
-    return '<div class="waf">' + "".join(o) + "</div>"
-
-
-def dec(x):
-    return f"{x:.1f}".replace(".0", "") if x >= 1 else f"{x:.1f}"
+def fila_v(nombre, det, mar, jun, c1, c2):
+    f = (lambda x: f"{x:.0f}") if mar >= 1 else (lambda x: f"{x:.1f}")
+    return (f'<div class="vr"><div class="vr-e"><b>{nombre}</b><span>{det}</span></div>'
+            f'<div class="vr-p"><div style="width:{100 * mar / TOPE_V:.2f}%;background:{c1}"></div>'
+            f'<div style="width:{100 * (jun - mar) / TOPE_V:.2f}%;background:{c2}"></div></div>'
+            f'<b class="vr-n" style="color:{c1}">{f(mar)} → {f(jun)}</b></div>')
 
 
 P.append(lamina(
-    "5 · ¿Y la vivienda? El aumento llegó a donde Airbnb ya pesaba más",
+    "5 · ¿Y la vivienda? Donde Airbnb compite con la vivienda no es el estadio, es el centro",
     f"""<div class="viv relleno">{figura('fig:f11_mapa_lamina', 1300)}
   <div class="viv-d">
-    <p class="viv-t">De cada 100 viviendas, ¿cuántas son un alojamiento completo de Airbnb?</p>
-    <div class="waf-par">
-      <div class="waf-c">{reticula(C_MAR, C_JUN)}
-        <b class="c-presion">{C_MAR:.0f} → {C_JUN:.0f}</b><span>en las {VM['zonas']} zonas en rojo</span></div>
-      <div class="waf-c">{reticula(R_MAR, R_JUN)}
-        <b>{dec(R_MAR)} → {dec(R_JUN)}</b><span>en el resto de la ciudad</span></div>
-    </div>
-    <p class="waf-ley"><i style="background:var(--presion)"></i>marzo de 2026 <i style="background:#f0a58f"></i>se sumaron hasta junio</p>
-    <p class="viv-c">Esas zonas tienen {VM['viv']:.0f}&nbsp;% de las viviendas y recibieron {VM['ent']:.0f}&nbsp;% de los anuncios que entraron.
-      Ahí la renta corta ya competía con quien vive en la zona, y el Mundial sumó más.</p>
+    <div><p class="viv-t">Alojamientos completos de Airbnb por cada 100 viviendas</p>
+      <p class="waf-ley">Tono oscuro: marzo de 2026. Tono claro: lo que se sumó hasta junio.</p></div>
+    <div class="vr-l">{"".join(fila_v(*f) for f in FILAS_V)}</div>
+    <p class="viv-c">Junto al estadio, Airbnb se duplicó, pero sigue siendo menos de 1 de cada 100 viviendas.
+      En el centro ya era 1 de cada {VM['uno_mar']:.0f} y ahí llegó la mitad de lo nuevo: es ahí donde la renta corta compite con quien vive en la zona.</p>
   </div>
 </div>""",
-    pie="En rojo: zonas con 20 o más Airbnb completos por cada 1,000 viviendas en marzo de 2026, antes del aumento. Viviendas habitadas del Censo 2020. Un anuncio no equivale a una vivienda retirada."))
+    pie="Zonas de 0.7&nbsp;km². Centro: 20 o más Airbnb completos por cada 1,000 viviendas en marzo de 2026, antes del aumento. Junto al estadio: zonas con centro a menos de 3&nbsp;km. Viviendas habitadas del Censo 2020. Un anuncio no equivale a una vivienda retirada."))
 
 # 12 · Limitaciones: una tabla sobria, límite · qué implica · qué hicimos
 LIMITES = [

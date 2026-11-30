@@ -429,6 +429,12 @@ vb <- zb |> group_by(banda) |>
   mutate(viv = 100 * viviendas / sum(viviendas), ent = 100 * entran / sum(entran), x1000 = 1000 * entran / viviendas,
          uno_mar = viviendas / comp_mar, uno_jun = viviendas / comp_jun)
 cifras$bandas <- vb
+# Junto al estadio: zonas cuyo centro está a menos de 3 km del Estadio Azteca (mismas zonas y viviendas).
+zdf$km_est <- km_e(cent$x[match(zdf$h3_8, cent$h3_8)], cent$y[match(zdf$h3_8, cent$h3_8)])
+EST3 <- zdf |> filter(km_est < 3, viviendas > 0) |> left_join(ent8, by = "h3_8") |>
+  summarise(zonas = n(), viviendas = sum(viviendas), comp_mar = sum(coalesce(completos_mar, 0L)), comp_jun = sum(coalesce(completos, 0L)),
+            entran = sum(coalesce(entran, 0L)))
+cifras$viv_estadio <- EST3
 ETQ_B <- with(vb, setNames(sprintf("%s Airbnb\n%s zonas · 1 por cada %s viviendas", c("Muchos", "Algunos", "Pocos")[match(banda, rev(BANDAS))],
                                    num(zonas), num(uno_mar)), banda))
 ETQ_B[["Muchos"]] <- sub("^Muchos Airbnb", "Muchos Airbnb", ETQ_B[["Muchos"]])
@@ -475,16 +481,19 @@ f11 <- function(nombre, ancho, alto, titulo = TRUE) {
 f11("f11_vivienda", 6.9, 2.5)
 f11("f11_vivienda_lamina", 8.4, 3.75, titulo = FALSE)
 # Lámina 11: solo dos grupos, las 41 zonas con más Airbnb en marzo (rojo) y el resto (gris).
-rot_v <- rot |> filter(alcaldia %in% c("Cuauhtémoc", "Miguel Hidalgo", "Benito Juárez", "Coyoacán", "Álvaro Obregón", "Iztacalco", "Venustiano Carranza", "Azcapotzalco"))
+rot_v <- rot |> filter(alcaldia %in% c("Cuauhtémoc", "Miguel Hidalgo", "Benito Juárez", "Coyoacán", "Álvaro Obregón", "Iztacalco", "Venustiano Carranza", "Azcapotzalco")) |>
+  mutate(x = ifelse(alcaldia == "Coyoacán", -99.122, x), y = ifelse(alcaldia == "Coyoacán", 19.342, y))
 g_dos <- ggplot() +
-  geom_sf(data = zm, aes(fill = ifelse(is.na(banda), "sin", ifelse(banda == "Muchos", "muchos", "resto"))), color = "white", linewidth = .06) +
+  geom_sf(data = zm |> mutate(g = case_when(banda == "Muchos" ~ "muchos", h3_8 %in% zdf$h3_8[zdf$km_est < 3 & zdf$viviendas > 0] ~ "estadio",
+                                              is.na(banda) ~ "sin", TRUE ~ "resto")), aes(fill = g), color = "white", linewidth = .06) +
+  geom_path(data = circulo(3), aes(x, y), color = COL$oferta, linewidth = .35, linetype = "22") +
   geom_sf(data = alc_lineas, color = "#6b7280", linewidth = .25) +
   geom_text(data = rot_v, aes(x, y, label = et), size = 2.5, family = FUENTE, color = COL$ink, fontface = "bold") +
   annotate("point", x = ESTADIO[["lng"]], y = ESTADIO[["lat"]], shape = 21, size = 2.6, stroke = .9, fill = COL$ink, color = "white") +
   annotate("label", x = ESTADIO[["lng"]] + .006, y = ESTADIO[["lat"]] - .007, label = "Estadio Azteca", hjust = 0, vjust = 1, size = 2.4,
            family = FUENTE, fontface = "bold", color = COL$ink, fill = "white", linewidth = .2) +
-  scale_fill_manual(values = c(muchos = COL$presion, resto = "#e3e6ea", sin = "#f3f4f6"), guide = "none") +
-  coord_sf(xlim = c(-99.25, -99.04), ylim = c(19.28, 19.50), expand = FALSE) +
+  scale_fill_manual(values = c(muchos = COL$presion, estadio = COL$oferta, resto = "#e3e6ea", sin = "#f3f4f6"), guide = "none") +
+  coord_sf(xlim = c(-99.25, -99.04), ylim = c(19.262, 19.50), expand = FALSE) +
   tema_mapa
 guardar(g_dos, "f11_mapa_lamina", 4.4, 4.6)
 

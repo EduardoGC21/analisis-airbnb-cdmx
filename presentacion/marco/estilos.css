@@ -528,3 +528,17 @@ svg .nota-g { font: 600 22px var(--sans); fill: var(--oferta); }
 .viv-d { gap: 26px; }
 .waf-c b { font-size: 50px; }
 .viv-c { font-size: 25px; }
+
+/* ---------- vivienda: tres lugares en la misma escala */
+.vr-l { display: flex; flex-direction: column; gap: 34px; }
+.vr { display: grid; grid-template-columns: minmax(0, 1fr) 190px; grid-template-areas: "e n" "p p"; gap: 12px 20px; align-items: end; }
+.vr-e { grid-area: e; }
+.vr-e b { display: block; font: 600 28px/1.2 var(--sans); color: var(--ink); }
+.vr-e span { display: block; font: 400 21px/1.3 var(--sans); color: var(--muted); margin-top: 4px; }
+.vr-p { grid-area: p; height: 40px; background: #f1f2f4; display: flex; }
+.vr-p div { height: 100%; }
+.vr-n { grid-area: n; font: 700 46px/1 var(--sans); letter-spacing: -.02em; text-align: right; }
+.viv-d { gap: 34px; }
+.viv-t { margin: 0 0 10px; }
+.vr { grid-template-columns: minmax(0, 1fr) auto; }
+.vr-n { white-space: nowrap; }
