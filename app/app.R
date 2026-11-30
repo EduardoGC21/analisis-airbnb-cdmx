@@ -1,7 +1,7 @@
 # Airbnb en la Ciudad de México y el Mundial 2026
 # Cuadro de mando del proyecto final de Visualización de información. Diseño: app/DISENO.md.
 # Ejecutar desde la raíz del repositorio:  Rscript -e "shiny::runApp('app', port = 4321)"
-# Insumos: scripts/preparar_mundial.py (mundial_*.csv) y app/preparar_datos.R (*.rds).
+# Insumos: scripts/preparar_mundial.py (mundial_*.csv.gz) y app/preparar_datos.R (*.rds).
 
 local({
   # Biblioteca local primero; la del proyecto en OneDrive queda como respaldo.
@@ -18,7 +18,9 @@ sf_use_s2(FALSE)
 # ================================================================ datos
 carpeta <- if (dir.exists("datos")) "datos" else file.path("app", "datos")
 leer <- function(x) readRDS(file.path(carpeta, paste0(x, ".rds")))
-csv <- function(x, ...) read.csv(file.path(carpeta, paste0(x, ".csv")), fileEncoding = "UTF-8", ...)
+# Los CSV grandes (un renglón por anuncio) van comprimidos: .csv.gz; read.csv los abre igual.
+csv <- function(x, ...) { f <- file.path(carpeta, paste0(x, ".csv")); if (!file.exists(f)) f <- paste0(f, ".gz")
+  read.csv(f, fileEncoding = "UTF-8", ...) }
 zonas <- leer("zonas"); alcaldias <- leer("alcaldias"); red <- leer("red"); perfiles <- leer("perfiles"); meta <- leer("meta")
 serie <- leer("serie_alcaldia")
 an <- csv("mundial_anuncios", colClasses = c(listing_id = "character", host_id = "character"))   # junio de 2026

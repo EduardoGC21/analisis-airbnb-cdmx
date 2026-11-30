@@ -9,7 +9,7 @@ Proyecto final de Visualización de Información (ITAM), Equipo 3. Esta carpeta 
 | `reporte_final.Rmd` | Fuente del reporte técnico. Es el único .Rmd y produce el PDF. |
 | `reporte_final.pdf` | Reporte técnico compilado. |
 | `app/app.R` | Cuadro de mando en Shiny: una página por pregunta de la historia del Mundial, más una de método y datos. |
-| `app/datos/` | Las tablas que lee la app (`.rds` y `.csv`). |
+| `app/datos/` | Las tablas que lee la app (`.rds`, `.csv` y, comprimidas, las de un renglón por anuncio: `.csv.gz`). |
 | `app/www/` | Estilo y fuentes del cuadro de mando. |
 | `app/DISENO.md` | Preguntas de diseño del cuadro de mando y las decisiones que tomamos. |
 | `app/preparar_datos.R` | Genera los `.rds` de `app/datos/` a partir de los datos crudos del proyecto. |
@@ -20,7 +20,7 @@ Proyecto final de Visualización de Información (ITAM), Equipo 3. Esta carpeta 
 | `datos/` | Las tablas pequeñas y los mapas (geojson de alcaldías y de hexágonos) que lee el reporte. |
 | `capturas/` | Las dos capturas del cuadro de mando que se insertan en el reporte. |
 | `scripts/preparar_datos_final.py` | Genera `datos/` a partir del panel de anuncios. |
-| `scripts/preparar_mundial.py` | Genera `app/datos/mundial_*.csv` a partir del panel de anuncios. |
+| `scripts/preparar_mundial.py` | Genera `app/datos/mundial_*.csv.gz` a partir del panel de anuncios. |
 | `requirements.txt` | Paquetes de Python de los scripts y de la presentación. |
 | `paquetes_R.R` | Instala los paquetes de R que falten. |
 
@@ -73,7 +73,7 @@ Las figuras y capturas (PNG) no se guardan en el repositorio: el HTML y el PDF y
 
 ```bash
 python scripts/preparar_datos_final.py   # datos/ del reporte
-python scripts/preparar_mundial.py       # app/datos/mundial_*.csv
+python scripts/preparar_mundial.py       # app/datos/mundial_*.csv.gz
 ```
 
 El panel no se incluye por su tamaño. Se arma con los cortes de Inside Airbnb para la Ciudad de México, una fila por anuncio y por corte:

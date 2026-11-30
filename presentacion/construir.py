@@ -1,7 +1,7 @@
 """Arma la presentación autónoma (HTML con fuentes, capturas y notas embebidas) y su PDF.
 
 Uso, desde la raíz del repositorio:
-    python scripts/preparar_mundial.py        # opcional: insumos de la historia (app/datos/mundial_*.csv)
+    python scripts/preparar_mundial.py        # opcional: insumos de la historia (app/datos/mundial_*.csv.gz)
     Rscript presentacion/figuras.R            # figuras y cifras (presentacion/figuras/, presentacion/cifras.json)
     py presentacion/capturar.py               # capturas del tablero (debe estar corriendo)
     py presentacion/construir.py              # presentacion/airbnb-mundial-cdmx.html y .pdf
@@ -54,8 +54,8 @@ import pandas as pd
 
 DATOS = RAIZ / "app" / "datos"
 R = json.loads((AQUI / "cifras.json").read_text(encoding="utf-8"))
-AN = pd.read_csv(DATOS / "mundial_anuncios.csv", dtype={"listing_id": str, "host_id": str})
-MZ = pd.read_csv(DATOS / "mundial_marzo.csv", dtype={"listing_id": str})
+AN = pd.read_csv(DATOS / "mundial_anuncios.csv.gz", dtype={"listing_id": str, "host_id": str})
+MZ = pd.read_csv(DATOS / "mundial_marzo.csv.gz", dtype={"listing_id": str})
 SER = pd.read_csv(DATOS / "mundial_serie.csv")
 AN["entra"] = AN.estado != "permanece"
 
@@ -95,8 +95,8 @@ VM, VP = BANDA["Muchos"], BANDA["Pocos"]
 OBS = int(SER.anuncios.sum())
 
 # Mismo periodo de 2023, sin Mundial: la referencia
-AN23 = pd.read_csv(DATOS / "mundial_anuncios_2023.csv", dtype={"listing_id": str})
-MZ23 = pd.read_csv(DATOS / "mundial_marzo_2023.csv", dtype={"listing_id": str})
+AN23 = pd.read_csv(DATOS / "mundial_anuncios_2023.csv.gz", dtype={"listing_id": str})
+MZ23 = pd.read_csv(DATOS / "mundial_marzo_2023.csv.gz", dtype={"listing_id": str})
 CREC23 = 100 * (len(AN23) / len(MZ23) - 1)
 CERCA23 = 100 * ((AN23.anillo == "0 a 3 km").sum() / (MZ23.anillo == "0 a 3 km").sum() - 1)
 ZONAS_V = sum(b["zonas"] for b in R["bandas"])
