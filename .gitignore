@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.Rhistory
+.RData
+.Rproj.user/
+datos_crudos/
+presentacion/figuras/
+presentacion/capturas/
+presentacion/marco/logos/*.png
