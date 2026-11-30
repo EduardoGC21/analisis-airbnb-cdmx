@@ -523,7 +523,7 @@ f11b <- ggplot(d11, aes(v, lugar, group = mes)) +
                legend.position = "top", legend.justification = "left", legend.direction = "horizontal", legend.text = element_text(size = 10),
                legend.key.spacing.x = unit(18, "pt"), plot.margin = margin(4, 10, 4, 4)) +
   guides(fill = guide_legend(override.aes = list(size = 5)))
-guardar(f11b, "f11_barras_lamina", 6.6, 3.9)
+guardar(f11b, "f11_barras_lamina", 6.6, 3.45)
 
 writeBin(charToRaw(enc2utf8(as.character(toJSON(cifras, auto_unbox = TRUE, digits = 4, pretty = TRUE, dataframe = "rows")))), "presentacion/cifras.json")
 cat("listo\n")
