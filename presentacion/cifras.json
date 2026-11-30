@@ -1,0 +1,485 @@
+{
+  "anillos": [
+    {
+      "anillo": "0 a 3 km",
+      "marzo": 537,
+      "junio": 1214,
+      "crec": 126.0708
+    },
+    {
+      "anillo": "3 a 6 km",
+      "marzo": 1285,
+      "junio": 2121,
+      "crec": 65.0584
+    },
+    {
+      "anillo": "6 a 10 km",
+      "marzo": 2478,
+      "junio": 3775,
+      "crec": 52.3406
+    },
+    {
+      "anillo": "10 a 15 km",
+      "marzo": 13740,
+      "junio": 18123,
+      "crec": 31.8996
+    },
+    {
+      "anillo": "más de 15 km",
+      "marzo": 4730,
+      "junio": 6197,
+      "crec": 31.0148
+    }
+  ],
+  "anillos_2023": [
+    {
+      "anillo": "0 a 3 km",
+      "marzo": 601,
+      "junio": 626,
+      "crec": 4.1597
+    },
+    {
+      "anillo": "3 a 6 km",
+      "marzo": 1677,
+      "junio": 1703,
+      "crec": 1.5504
+    },
+    {
+      "anillo": "6 a 10 km",
+      "marzo": 3115,
+      "junio": 3219,
+      "crec": 3.3387
+    },
+    {
+      "anillo": "10 a 15 km",
+      "marzo": 13761,
+      "junio": 14548,
+      "crec": 5.7191
+    },
+    {
+      "anillo": "más de 15 km",
+      "marzo": 5070,
+      "junio": 5329,
+      "crec": 5.1085
+    }
+  ],
+  "entran_zonas": 571,
+  "alcaldias": [
+    {
+      "alcaldia": "Cuauhtémoc",
+      "marzo": 11124,
+      "junio": 14449,
+      "aumento": 3325
+    },
+    {
+      "alcaldia": "Miguel Hidalgo",
+      "marzo": 3529,
+      "junio": 4870,
+      "aumento": 1341
+    },
+    {
+      "alcaldia": "Benito Juárez",
+      "marzo": 2492,
+      "junio": 3623,
+      "aumento": 1131
+    },
+    {
+      "alcaldia": "Coyoacán",
+      "marzo": 1417,
+      "junio": 2458,
+      "aumento": 1041
+    },
+    {
+      "alcaldia": "Tlalpan",
+      "marzo": 614,
+      "junio": 1124,
+      "aumento": 510
+    },
+    {
+      "alcaldia": "Álvaro Obregón",
+      "marzo": 704,
+      "junio": 1044,
+      "aumento": 340
+    },
+    {
+      "alcaldia": "Venustiano Carranza",
+      "marzo": 814,
+      "junio": 1080,
+      "aumento": 266
+    },
+    {
+      "alcaldia": "Iztacalco",
+      "marzo": 417,
+      "junio": 585,
+      "aumento": 168
+    },
+    {
+      "alcaldia": "Xochimilco",
+      "marzo": 118,
+      "junio": 230,
+      "aumento": 112
+    },
+    {
+      "alcaldia": "Gustavo A. Madero",
+      "marzo": 447,
+      "junio": 555,
+      "aumento": 108
+    },
+    {
+      "alcaldia": "Iztapalapa",
+      "marzo": 265,
+      "junio": 369,
+      "aumento": 104
+    },
+    {
+      "alcaldia": "Cuajimalpa de Morelos",
+      "marzo": 315,
+      "junio": 402,
+      "aumento": 87
+    },
+    {
+      "alcaldia": "Azcapotzalco",
+      "marzo": 356,
+      "junio": 418,
+      "aumento": 62
+    },
+    {
+      "alcaldia": "La Magdalena Contreras",
+      "marzo": 108,
+      "junio": 148,
+      "aumento": 40
+    },
+    {
+      "alcaldia": "Tláhuac",
+      "marzo": 28,
+      "junio": 49,
+      "aumento": 21
+    },
+    {
+      "alcaldia": "Milpa Alta",
+      "marzo": 22,
+      "junio": 26,
+      "aumento": 4
+    }
+  ],
+  "top4": 78.9607,
+  "sin_resenas": [
+    {
+      "estado": "nuevo",
+      "n": 5507,
+      "pct": 60.5593,
+      "et": "Nunca vistos"
+    },
+    {
+      "estado": "permanece",
+      "n": 21350,
+      "pct": 6.8852,
+      "et": "Ya estaban\nen marzo"
+    },
+    {
+      "estado": "reaparece",
+      "n": 4573,
+      "pct": 15.176,
+      "et": "Reaparecen"
+    }
+  ],
+  "tamano": [
+    {
+      "tamano": "1",
+      "n": 2305,
+      "g": "Nunca vistos",
+      "p": 41.8558
+    },
+    {
+      "tamano": "2 a 4",
+      "n": 1249,
+      "g": "Nunca vistos",
+      "p": 22.6802
+    },
+    {
+      "tamano": "20 o más",
+      "n": 930,
+      "g": "Nunca vistos",
+      "p": 16.8876
+    },
+    {
+      "tamano": "5 a 19",
+      "n": 1023,
+      "g": "Nunca vistos",
+      "p": 18.5764
+    },
+    {
+      "tamano": "1",
+      "n": 9853,
+      "g": "Todos los anuncios de junio",
+      "p": 31.349
+    },
+    {
+      "tamano": "2 a 4",
+      "n": 7772,
+      "g": "Todos los anuncios de junio",
+      "p": 24.728
+    },
+    {
+      "tamano": "20 o más",
+      "n": 5317,
+      "g": "Todos los anuncios de junio",
+      "p": 16.917
+    },
+    {
+      "tamano": "5 a 19",
+      "n": 8488,
+      "g": "Todos los anuncios de junio",
+      "p": 27.006
+    }
+  ],
+  "aristas_top": [
+    {
+      "desde": "Cuauhtémoc",
+      "hasta": "Miguel Hidalgo",
+      "cuentas": 334,
+      "corte": "2026-06-15"
+    },
+    {
+      "desde": "Benito Juárez",
+      "hasta": "Cuauhtémoc",
+      "cuentas": 218,
+      "corte": "2026-06-15"
+    },
+    {
+      "desde": "Benito Juárez",
+      "hasta": "Miguel Hidalgo",
+      "cuentas": 94,
+      "corte": "2026-06-15"
+    },
+    {
+      "desde": "Coyoacán",
+      "hasta": "Cuauhtémoc",
+      "cuentas": 73,
+      "corte": "2026-06-15"
+    },
+    {
+      "desde": "Benito Juárez",
+      "hasta": "Coyoacán",
+      "cuentas": 47,
+      "corte": "2026-06-15"
+    }
+  ],
+  "cuentas": {
+    "total": 14107,
+    "varias": 852,
+    "pct_cuentas": 6.0396,
+    "pct_anuncios": 23.6939
+  },
+  "precios": [
+    {
+      "anillo": "0 a 3 km",
+      "grupo": "Ya estaban en marzo",
+      "p10": 559.262,
+      "p25": 913,
+      "m": 1677.25,
+      "p75": 3097.625,
+      "p90": 6500.939,
+      "n": 482
+    },
+    {
+      "anillo": "0 a 3 km",
+      "grupo": "Nuevos o que reaparecen",
+      "p10": 593.95,
+      "p25": 1177.2,
+      "m": 2283,
+      "p75": 4223,
+      "p90": 8113.65,
+      "n": 690
+    },
+    {
+      "anillo": "3 a 6 km",
+      "grupo": "Ya estaban en marzo",
+      "p10": 536,
+      "p25": 799,
+      "m": 1301,
+      "p75": 2227.935,
+      "p90": 4350,
+      "n": 1191
+    },
+    {
+      "anillo": "3 a 6 km",
+      "grupo": "Nuevos o que reaparecen",
+      "p10": 541.545,
+      "p25": 826.25,
+      "m": 1483.875,
+      "p75": 2853,
+      "p90": 5298.985,
+      "n": 790
+    },
+    {
+      "anillo": "6 a 10 km",
+      "grupo": "Ya estaban en marzo",
+      "p10": 604.946,
+      "p25": 856.14,
+      "m": 1392.24,
+      "p75": 2169.75,
+      "p90": 3478.2,
+      "n": 2258
+    },
+    {
+      "anillo": "6 a 10 km",
+      "grupo": "Nuevos o que reaparecen",
+      "p10": 569.65,
+      "p25": 799,
+      "m": 1301,
+      "p75": 2156.7025,
+      "p90": 3651.77,
+      "n": 1284
+    },
+    {
+      "anillo": "10 a 15 km",
+      "grupo": "Ya estaban en marzo",
+      "p10": 822,
+      "p25": 1301,
+      "m": 1979.18,
+      "p75": 3071.125,
+      "p90": 5250,
+      "n": 12672
+    },
+    {
+      "anillo": "10 a 15 km",
+      "grupo": "Nuevos o que reaparecen",
+      "p10": 680,
+      "p25": 1095.8825,
+      "m": 1802.78,
+      "p75": 2853,
+      "p90": 5135.55,
+      "n": 4420
+    },
+    {
+      "anillo": "más de 15 km",
+      "grupo": "Ya estaban en marzo",
+      "p10": 617,
+      "p25": 931.515,
+      "m": 1563.41,
+      "p75": 2598.9075,
+      "p90": 4335.426,
+      "n": 4312
+    },
+    {
+      "anillo": "más de 15 km",
+      "grupo": "Nuevos o que reaparecen",
+      "p10": 572.192,
+      "p25": 912.94,
+      "m": 1494.94,
+      "p75": 2742,
+      "p90": 5136,
+      "n": 1509
+    }
+  ],
+  "precio_fuera6": [
+    {
+      "grupo": "Ya estaban en marzo",
+      "m": 1824.5,
+      "n": 19242
+    },
+    {
+      "grupo": "Nuevos o que reaparecen",
+      "m": 1645.76,
+      "n": 7213
+    }
+  ],
+  "perfiles": [
+    {
+      "perfil": "A",
+      "viv": 609347.9197,
+      "med": 10.2819,
+      "viv_pct": 22.8587,
+      "nuevos": 4625,
+      "nuevos_pct": 79.1139
+    },
+    {
+      "perfil": "B",
+      "viv": 916386.5031,
+      "med": 0.6596,
+      "viv_pct": 34.3767,
+      "nuevos": 338,
+      "nuevos_pct": 5.7817
+    },
+    {
+      "perfil": "C",
+      "viv": 477024.4636,
+      "med": 1.3999,
+      "viv_pct": 17.8948,
+      "nuevos": 517,
+      "nuevos_pct": 8.8437
+    },
+    {
+      "perfil": "D",
+      "viv": 413706.6104,
+      "med": 0,
+      "viv_pct": 15.5195,
+      "nuevos": 99,
+      "nuevos_pct": 1.6935
+    },
+    {
+      "perfil": "E",
+      "viv": 126933.7697,
+      "med": 2.774,
+      "viv_pct": 4.7617,
+      "nuevos": 240,
+      "nuevos_pct": 4.1054
+    },
+    {
+      "perfil": "F",
+      "viv": 122320.5759,
+      "med": 0,
+      "viv_pct": 4.5887,
+      "nuevos": 27,
+      "nuevos_pct": 0.4619
+    }
+  ],
+  "presion": {
+    "ciudad_jun": 7.7397,
+    "ciudad_mar": 5.9223,
+    "A_jun": 28.3582,
+    "A_mar": 22.0383
+  },
+  "bandas": [
+    {
+      "banda": "Pocos",
+      "zonas": 749,
+      "viviendas": 2150478.8063,
+      "comp_mar": 1966,
+      "comp_jun": 2945,
+      "entran": 2413,
+      "viv": 80.6716,
+      "ent": 24.0315,
+      "x1000": 1.1221,
+      "uno_mar": 1093.8346,
+      "uno_jun": 730.2135
+    },
+    {
+      "banda": "Algunos",
+      "zonas": 115,
+      "viviendas": 367178.653,
+      "comp_mar": 3380,
+      "comp_jun": 4380,
+      "entran": 2282,
+      "viv": 13.7741,
+      "ent": 22.7268,
+      "x1000": 6.215,
+      "uno_mar": 108.6327,
+      "uno_jun": 83.8307
+    },
+    {
+      "banda": "Muchos",
+      "zonas": 41,
+      "viviendas": 148062.383,
+      "comp_mar": 10640,
+      "comp_jun": 13564,
+      "entran": 5346,
+      "viv": 5.5543,
+      "ent": 53.2417,
+      "x1000": 36.1064,
+      "uno_mar": 13.9156,
+      "uno_jun": 10.9158
+    }
+  ]
+}
