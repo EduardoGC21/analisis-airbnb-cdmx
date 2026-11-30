@@ -41,7 +41,7 @@ Desde esta carpeta, en R:
 shiny::runApp("app")
 ```
 
-Se abre en el navegador. En la página "2. Dónde", un clic en una alcaldía la selecciona y actualiza las gráficas, las cifras y la tabla de todas las páginas. Un segundo clic, o el botón "Ver toda la CDMX", la quita.
+Se abre en el navegador. En "2. Dónde", un clic en una alcaldía filtra las gráficas y cifras de esa pestaña y de "3. Quién y cuánto", además de la tabla de "Datos". La serie de "1. El repunte" siempre muestra el total de la ciudad. Un segundo clic en la alcaldía o el botón "Ver toda la CDMX" restablece la vista general.
 
 ## Cómo regenerar los datos (opcional)
 
