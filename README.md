@@ -18,7 +18,7 @@ Proyecto final de Visualización de Información (ITAM), Equipo 3. Esta carpeta 
 | `presentacion/guion.md` | Qué se ve y qué se dice en cada lámina. |
 | `presentacion/construir.py`, `figuras.R`, `capturar.py`, `marco/` | Arman la presentación (ver abajo). `cifras.json` tiene las cifras que cita. |
 | `datos/` | Las tablas pequeñas y los mapas (geojson de alcaldías y de hexágonos) que lee el reporte. |
-| `capturas/` | Las dos capturas del cuadro de mando que se insertan en el reporte. |
+| `capturas/` | Las dos capturas del cuadro de mando que se insertan en el reporte (copias de `m1_coyoacan.png` y `m2_fila.png` que genera `presentacion/capturar.py`). |
 | `scripts/preparar_datos_final.py` | Genera `datos/` a partir del panel de anuncios. |
 | `scripts/preparar_mundial.py` | Genera `app/datos/mundial_*.csv.gz` a partir del panel de anuncios. |
 | `requirements.txt` | Paquetes de Python de los scripts y de la presentación. |
@@ -40,7 +40,7 @@ Desde esta carpeta, en R:
 rmarkdown::render("reporte_final.Rmd")
 ```
 
-Produce `reporte_final.pdf` en la misma carpeta. No necesita descargar nada: todo lo que lee está en `datos/` y `capturas/`.
+Produce `reporte_final.pdf` en la misma carpeta. No necesita descargar nada: lee `datos/`, `capturas/` y, para que sus cifras coincidan con el tablero y la presentación, los insumos de `app/datos/` (anillos y precios de 2026, la referencia de 2023 y la vivienda por zona).
 
 ## Cómo correr el cuadro de mando
 
