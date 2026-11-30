@@ -256,10 +256,10 @@ ui <- page_navbar(
       fill = FALSE,     # la tarjeta mide lo que su texto, no se estira hasta el fondo
       card_header("Lectura para quien decide dónde sumar inventario para un evento grande"),
       HTML("
-        <p><b>Lo que los datos sí dicen.</b> La oferta visible subió 38 % de marzo a junio de 2026 y 19 % contra junio de 2025. A menos de 3 km del Estadio Azteca más que se duplicó (+126 %), mientras que a más de 15 km creció 31 %. Seis de cada diez anuncios nunca vistos todavía no tienen reseñas, así que es oferta realmente nueva, y vienen más de cuentas con un solo anuncio que el resto de la oferta.</p>
-        <p><b>Qué significa para sumar inventario.</b> Cerca del estadio ya llegó mucha competencia en tres meses. Quien entra tarde compite con esa oferta nueva, y dentro de 6 km del estadio los anuncios nuevos o que reaparecen piden precios más altos que los que ya estaban (sobre todo a menos de 3 km). Más allá de 6 km sus precios son parecidos o un poco menores.</p>
+        <p><b>Lo que los datos sí dicen.</b> La oferta visible subió 38 % de marzo a junio de 2026 y 19 % contra junio de 2025. A menos de 3 km del Estadio Azteca más que se duplicó (+126 %), mientras que a más de 15 km creció 31 %. De los anuncios que aparecen por primera vez en el panel, el 61 % carece de reseñas y el 42 % proviene de cuentas con un solo anuncio, frente al 31 % de toda la oferta de junio.</p>
+        <p><b>Qué significa para sumar inventario.</b> Cerca del estadio creció la oferta visible y se observa la mayor diferencia de medianas de precios de lista entre los anuncios nuevos o que reaparecen y los que ya estaban. La diferencia es menor entre 3 y 6 km. En los anillos más allá de 6 km, las medianas de los nuevos o que reaparecen son más bajas.</p>
         <p><b>Lo que no sabemos.</b> Inside Airbnb muestra oferta, no reservas ni ocupación, así que no podemos decir qué anuncios se llenaron ni cuánto se pagó. La coincidencia con el Mundial es una hipótesis, no una causa demostrada, y la serie no tiene 2024.</p>
-        <p><b>Qué haríamos antes de decidir.</b> Conseguir ocupación o reservas de la zona, y comparar con el comportamiento de la oferta después del evento.</p>
+        <p><b>Qué haríamos antes de decidir.</b> Para un próximo evento, estudiaríamos primero la zona a menos de 3 km del estadio. Antes de sumar inventario, compararíamos la ocupación y las tarifas efectivamente pagadas en esa zona con las del anillo de 3 a 6 km en fechas comparables.</p>
       ")
     )
   ),
@@ -382,7 +382,7 @@ server <- function(input, output, session) {
     paste0("Los nunca vistos vienen más de cuentas con un solo anuncio (", hallazgo$uno_nv, " % contra ",
            hallazgo$uno_jun, " %)"),
     "Tamaño de la cuenta")
-  output$h_precio <- encabezado("Solo a menos de 3 km del estadio los nuevos o que reaparecen piden claramente más",
+  output$h_precio <- encabezado("La mayor diferencia de medianas se observa a menos de 3 km del estadio",
                                 "Precio por noche según la distancia")
 
   output$anillos <- renderPlot(graf_anillos(datos_sel()), res = 96)
@@ -448,11 +448,13 @@ server <- function(input, output, session) {
     }
     pesos <- function(x) paste0("$", comma(round(x)))
 
-    base <- "Precios de lista, no lo que se pagó. Escala logarítmica: de $1,000 a $2,000 mide lo mismo que de $2,000 a $4,000."
+    base <- "Precios de lista. En la escala logarítmica, duplicar un precio ocupa la misma distancia."
 
     m3 <- medianas(anuncios[anuncios$Anillo == "0 a 3 km", ])   # siempre de toda la CDMX
-    cdmx <- paste0(" En toda la CDMX, solo a menos de 3 km del estadio los nuevos o que reaparecen piden claramente más que los que ya estaban (",
-                   pesos(m3$nue), " contra ", pesos(m3$ya), " de mediana).")
+    m36 <- medianas(anuncios[anuncios$Anillo == "3 a 6 km", ])
+    cdmx <- paste0(" Medianas en la CDMX de los nuevos o que reaparecen frente a los que ya estaban. ",
+                   "A menos de 3 km, ", pesos(m3$nue), " frente a ", pesos(m3$ya),
+                   ". Entre 3 y 6 km, ", pesos(m36$nue), " frente a ", pesos(m36$ya), ".")
 
     if (seleccion() == TODA) return(paste0(base, cdmx))
 

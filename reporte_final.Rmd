@@ -83,10 +83,10 @@ con_precio <- !is.na(precio) & precio > 0
 es_nuevo_reap <- anuncios$Estado %in% c("Nuevo", "Reentra")
 es_ya <- anuncios$Estado == "Permanece"
 cerca3 <- anuncios$Anillo == "0 a 3 km"
-cerca6 <- anuncios$Anillo %in% c("0 a 3 km", "3 a 6 km")
+entre3y6 <- anuncios$Anillo == "3 a 6 km"
 med <- function(m) median(precio[con_precio & m])
 p3_nue <- med(es_nuevo_reap & cerca3); p3_ya <- med(es_ya & cerca3)
-p6_nue <- med(es_nuevo_reap & cerca6); p6_lejos <- med(es_nuevo_reap & !cerca6)
+p36_nue <- med(es_nuevo_reap & entre3y6); p36_ya <- med(es_ya & entre3y6)
 
 fuente <- "Fuente: Inside Airbnb, cortes de 2025 y 2026."
 ```
@@ -95,7 +95,7 @@ fuente <- "Fuente: Inside Airbnb, cortes de 2025 y 2026."
 
 **Pregunta.** Si alguien tuviera que decidir dónde sumar inventario de alojamiento antes de un evento grande, ¿qué dicen los datos de Airbnb en la Ciudad de México alrededor del Mundial de 2026?
 
-**Respuesta corta.** En tres meses la oferta visible subió `r pct(crec_mar, 0)` (de `r fmt(mar)` a `r fmt(jun)` anuncios), y a menos de 3 km del Estadio Azteca más que se duplicó. En esa zona, los anuncios que no estaban en marzo piden precios más altos que los que ya estaban. Los que nunca habíamos visto vienen más de anfitriones con un solo anuncio que el resto de la oferta (42 % contra 31 %), así que no fue una entrada de grandes operadores. La coincidencia con el Mundial es una hipótesis: con estos datos no podemos probar que fue la causa.
+**Respuesta corta.** En tres meses la oferta visible subió `r pct(crec_mar, 0)` (de `r fmt(mar)` a `r fmt(jun)` anuncios), y a menos de 3 km del Estadio Azteca más que se duplicó. En esa zona, los anuncios que no estaban en marzo piden precios más altos que los que ya estaban. Entre los anuncios que aparecen por primera vez en el panel, el 42 % proviene de cuentas con un solo anuncio, frente al 31 % de toda la oferta de junio. La coincidencia con el Mundial es una hipótesis: con estos datos no podemos probar que fue la causa.
 
 **Datos.** Nueve cortes de Inside Airbnb (cuatro de 2023 y cinco entre junio de 2025 y junio de 2026; de 2024 no hay microdatos), 112 variables de contexto urbano en hexágonos H3 y vivienda del Censo 2020. Son anuncios visibles en cada corte: no hay reservas ni ocupación.
 
@@ -159,7 +159,7 @@ ggplot(anillos, aes(crecimiento_pct, anillo, fill = anillo)) +
 
 *Figura 2. Crecimiento de anuncios por distancia en línea recta al estadio. Entre paréntesis, anuncios en marzo y en junio. Fuente: Inside Airbnb.*
 
-**Por qué barras.** Se comparan cinco categorías ordenadas (anillos de distancia) con una sola medida, y la longitud sobre una escala común es fácil de leer. El anillo cercano va en rojo y los demás en azules que se aclaran al alejarse, para que el contraste sea el mensaje. Son los mismos colores del mapa de la figura 3. En números absolutos pasa lo contrario: el anillo de 10 a 15 km suma más anuncios porque parte de una base mucho mayor, así que el crecimiento relativo es lo que muestra el efecto de la cercanía.
+**Por qué barras.** Se comparan cinco categorías ordenadas (anillos de distancia) con una sola medida, y la longitud sobre una escala común es fácil de leer. El anillo cercano va en rojo y los demás en azules que se aclaran al alejarse, para que el contraste sea el mensaje. Son los mismos colores del mapa de la figura 3. El crecimiento relativo fue mayor en el anillo más cercano. En números absolutos, el anillo de 10 a 15 km sumó más anuncios porque partió de una base mayor.
 
 ```{r f3, fig.height=4.8, fig.width=6.9}
 alc_f <- st_read("datos/alcaldias.geojson", quiet = TRUE) %>% st_transform(32614)
@@ -213,7 +213,7 @@ ggplot(aporte, aes(saldo, alcaldia, fill = principales)) +
 
 # 3. Quién entró
 
-**Seis de cada diez anuncios nunca vistos aún no tienen reseñas: son oferta realmente nueva.**
+**Seis de cada diez anuncios que aparecen por primera vez en el panel carecen de reseñas.**
 
 ```{r f5, fig.height=2.5}
 res0 <- anuncios %>%
@@ -234,7 +234,7 @@ ggplot(res0, aes(sin_resenas, Estado, fill = Estado == "Nunca vistos\nen el pane
 
 *Figura 5. Porcentaje de anuncios sin ninguna reseña, según su situación frente al corte de marzo de 2026. "Nunca vistos" quiere decir que no aparecen en ningún corte anterior de nuestro panel, que no incluye 2024. Fuente: Inside Airbnb.*
 
-**Por qué barras.** Compara tres grupos en una misma medida. Del total de `r fmt(clave$nuevos_vs_marzo)` anuncios que no estaban en marzo, `r fmt(clave$reentran)` reaparecen y `r fmt(clave$nunca_vistos)` nunca los habíamos visto. Un anuncio sin reseñas es un indicio de que es realmente nuevo, y no uno que ya existía y no estaba en el panel (`r pct(clave$nunca_vistos_sin_resenas_pct)` de los nunca vistos, contra `r pct(clave$permanecen_sin_resenas_pct)` de los que ya estaban).
+**Por qué barras.** Compara tres grupos en una misma medida. Del total de `r fmt(clave$nuevos_vs_marzo)` anuncios que no estaban en marzo, `r fmt(clave$reentran)` reaparecen y `r fmt(clave$nunca_vistos)` nunca los habíamos visto. El `r pct(clave$nunca_vistos_sin_resenas_pct)` de los anuncios que aparecen por primera vez en el panel carece de reseñas, frente al `r pct(clave$permanecen_sin_resenas_pct)` de los que ya estaban. Es un indicio de que parte de esa oferta podría ser nueva.
 
 \newpage
 
@@ -257,7 +257,7 @@ ggplot(cc, aes(tamano_cuenta, pct, fill = grupo)) +
 
 *Figura 6. Distribución por tamaño de la cuenta que publica, para toda la oferta de junio de 2026 y para los `r fmt(clave$nunca_vistos)` anuncios nunca vistos en el panel. Fuente: Inside Airbnb.*
 
-**Por qué barras agrupadas.** Queremos comparar dos distribuciones sobre las mismas categorías, y barras lado a lado con un mismo eje permiten ver en cuál categoría se separan. El 41.9 % de los nunca vistos es de cuentas con un solo anuncio, contra 31.3 % en toda la oferta; las cuentas de 20 anuncios o más pesan lo mismo en los dos casos (16.9 %). Es decir, la entrada no fue de grandes operadores.
+**Por qué barras agrupadas.** Queremos comparar dos distribuciones sobre las mismas categorías, y barras lado a lado con un mismo eje permiten ver en cuál categoría se separan. El 41.9 % de los nunca vistos es de cuentas con un solo anuncio, contra 31.3 % en toda la oferta; las cuentas de 20 anuncios o más representan el 16.9 % de los anuncios en ambos grupos.
 
 ```{r red}
 aristas <- pares |> filter(Weight >= 15) |> select(Source, Target, Weight)
@@ -320,7 +320,7 @@ ggraph(g, layout = "manual", x = pos[, 1], y = pos[, 2]) +
 
 # 4. Cuánto piden
 
-**Solo a menos de 3 km del estadio los anuncios nuevos o que reaparecen piden claramente más (\$`r fmt(p3_nue)` contra \$`r fmt(p3_ya)`).**
+**La mayor diferencia de medianas se observa a menos de 3 km del estadio (\$`r fmt(p3_nue)` frente a \$`r fmt(p3_ya)`).**
 
 ```{r f8, fig.height=3.4}
 pp <- anuncios %>%
@@ -339,7 +339,7 @@ ggplot(pp, aes(Anillo, `Precio por noche (MXN)`, fill = grupo)) +
 
 *Figura 8. Precio por noche de junio de 2026 por distancia al estadio, de los anuncios nuevos o que reaparecen (no estaban en marzo) contra los que ya estaban. La caja cubre del 25 % al 75 % de los anuncios y la línea es la mediana. El eje está en escala logarítmica: de \$1,000 a \$2,000 mide lo mismo que de \$2,000 a \$4,000. Los precios son de lista, no de lo que se pagó. Fuente: Inside Airbnb.*
 
-**Por qué cajas.** Los precios son muy asimétricos, con unos pocos anuncios muy caros, y un promedio los esconde. La caja muestra la mediana y el rango central de cada grupo, y la escala logarítmica evita que unos pocos valores aplasten al resto. En números: a menos de 6 km los anuncios nuevos o que reaparecen piden una mediana de \$`r fmt(p6_nue)`, contra \$`r fmt(p6_lejos)` más lejos. Más allá de 6 km piden lo mismo o menos que los que ya estaban.
+**Por qué cajas.** Los precios son muy asimétricos, con unos pocos anuncios muy caros, y un promedio los esconde. La caja muestra la mediana y el rango central de cada grupo, y la escala logarítmica evita que unos pocos valores aplasten al resto. Entre 3 y 6 km, los anuncios nuevos o que reaparecen piden una mediana de \$`r fmt(p36_nue)`, frente a \$`r fmt(p36_ya)` de los que ya estaban. En los anillos más allá de 6 km, sus medianas son menores.
 
 \newpage
 
@@ -424,7 +424,7 @@ p_map2 + guide_area() + p_mat2 +
 
 # 6. El cuadro de mando en Shiny
 
-El cuadro de mando cuenta la misma historia en pestañas, una por punto: "1. El repunte", "2. Dónde", "3. Quién y cuánto", "4. Qué haríamos" y "Datos". Las tres primeras abren con las cifras clave, cada una con su comparación, y el encabezado de cada gráfica dice el hallazgo. Un clic en una alcaldía del mapa la marca, la nombra en el mapa y actualiza las gráficas, las cifras y la tabla de todas las páginas. Con una alcaldía elegida, los encabezados cambian a un texto neutro con su nombre, porque el hallazgo de toda la ciudad ya no aplica.
+El cuadro de mando cuenta la misma historia en pestañas, una por punto: "1. El repunte", "2. Dónde", "3. Quién y cuánto", "4. Qué haríamos" y "Datos". Las tres primeras abren con las cifras clave, cada una con su comparación, y el encabezado de cada gráfica dice el hallazgo. Un clic en una alcaldía del mapa la resalta y filtra las gráficas y cifras de "2. Dónde" y "3. Quién y cuánto", además de la tabla de "Datos". Los encabezados de las gráficas filtradas muestran el nombre de la alcaldía. La serie de "1. El repunte" siempre muestra el total de la ciudad.
 
 ```{r capturas, results='asis'}
 una <- function(archivo, titulo, tam = "width=100%") {
@@ -465,22 +465,22 @@ uno_jun <- conc$pct_junio[conc$tamano_cuenta == "1 anuncio"]
 
 Nuestra pregunta era qué dicen los datos sobre dónde sumar inventario antes de un evento grande. Con lo que vimos, llegamos a cuatro conclusiones.
 
-**La oferta creció de golpe, y en el momento del Mundial.** Después de nueve meses a la baja, los anuncios visibles subieron `r pct(crec_mar, 0)` en tres meses y quedaron `r pct(crec_jun25, 0)` arriba de junio de 2025 (figura 1). El aumento coincide con el inicio del Mundial, pero con estos datos no podemos decir que el Mundial lo provocó. Puede haber otras razones que no vemos.
+**La oferta creció de golpe, y en el momento del Mundial.** Tras una caída neta entre junio de 2025 y marzo de 2026, los anuncios visibles subieron `r pct(crec_mar, 0)` en tres meses y quedaron `r pct(crec_jun25, 0)` arriba de junio de 2025 (figura 1). El aumento coincide con el inicio del Mundial, pero con estos datos no podemos decir que el Mundial lo provocó. Puede haber otras razones que no vemos.
 
 **El crecimiento fue más fuerte cerca del estadio.** A menos de 3 km la oferta creció `r pct(crec_cerca, 0)`, y a más de 15 km solo `r pct(crec_lejos, 0)` (figuras 2 y 3). En números absolutos el centro sigue sumando más anuncios (figura 4), pero en proporción la zona del estadio cambió mucho más. Para quien quiera entrar ahí, eso quiere decir que ya hay bastante competencia nueva.
 
-**Entró oferta realmente nueva y de anfitriones chicos.** `r pct(clave$nunca_vistos_sin_resenas_pct, 0)` de los anuncios que nunca habíamos visto no tiene reseñas (figura 5), y `r pct(uno_nv, 0)` viene de cuentas con un solo anuncio, contra `r pct(uno_jun, 0)` en toda la oferta (figura 6). Es decir, no fueron grandes operadores llenando la zona, sino muchas personas publicando por primera vez.
+**Los anuncios que aparecen por primera vez en el panel carecen de reseñas con mayor frecuencia.** El `r pct(clave$nunca_vistos_sin_resenas_pct, 0)` carece de reseñas (figura 5), un indicio de que parte de esa oferta podría ser nueva. El `r pct(uno_nv, 0)` proviene de cuentas con un solo anuncio, frente al `r pct(uno_jun, 0)` de toda la oferta de junio (figura 6).
 
-**Solo cerca del estadio se pide más.** A menos de 3 km, los anuncios nuevos o que reaparecen piden una mediana de \$`r fmt(p3_nue)`, contra \$`r fmt(p3_ya)` de los que ya estaban (figura 8). Más allá de 6 km piden lo mismo o menos. Son precios de lista, así que no sabemos si alguien pagó eso.
+**La mayor brecha de precios de lista se observa a menos de 3 km del estadio.** Los anuncios nuevos o que reaparecen piden una mediana de \$`r fmt(p3_nue)`, frente a \$`r fmt(p3_ya)` de los que ya estaban (figura 8). Entre 3 y 6 km la diferencia es menor y, en los anillos más allá de 6 km, las medianas de los nuevos o que reaparecen son más bajas.
 
 # 8. Qué haríamos y qué no sabemos
 
-**Lo que haríamos.** Para un evento grande, la zona a menos de 3 km del estadio recibió muchos anuncios nuevos o que reaparecen en poco tiempo, y esos anuncios piden precios más altos que los que ya estaban, así que quien entre tarde compite con esa oferta. Fuera de ese círculo el crecimiento fue menor y los precios de los nuevos o que reaparecen son parecidos a los de los que ya estaban. Antes de decidir haría falta ocupación o reservas de la zona y ver cómo se comporta la oferta después del evento.
+**Lo que haríamos.** Para un próximo evento, estudiaríamos primero la zona a menos de 3 km del estadio, donde la oferta visible creció `r pct(crec_cerca, 0)`. Antes de sumar inventario, compararíamos la ocupación y las tarifas efectivamente pagadas en esa zona con las del anillo de 3 a 6 km en fechas comparables. Esa comparación ayudaría a decidir si la demanda justifica añadir alojamiento donde ya creció la oferta.
 
 **Lo que no sabemos o no podemos decir.**
 
 - Es oferta visible en cada corte, no reservas ni ocupación: no sabemos qué se llenó ni cuánto se pagó.
 - La coincidencia con el Mundial (el corte de junio cae cuatro días después del partido inaugural) es una hipótesis. Sin 2024 no hay otro año con evento para comparar.
-- "Nunca visto" quiere decir que el anuncio no aparece en ningún corte anterior de nuestro panel. Que el 61 % de ellos no tenga reseñas respalda que sean anuncios realmente nuevos, pero no lo prueba.
+- "Nunca visto" quiere decir que el anuncio no aparece en ningún corte anterior de nuestro panel. Las reseñas aportan un indicio sobre la antigüedad del anuncio. Para fechar su alta haría falta el historial de publicación.
 - La distancia es en línea recta con coordenadas aproximadas del estadio, y Inside Airbnb desplaza las coordenadas unos cientos de metros. Con anillos de kilómetros no cambia la lectura.
 - Los precios son de lista. El corte de diciembre de 2025 no trae precios y 2024 no tiene microdatos; se dejan como vacíos y no se imputan.
