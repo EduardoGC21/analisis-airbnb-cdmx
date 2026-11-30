@@ -496,6 +496,34 @@ g_dos <- ggplot() +
   coord_sf(xlim = c(-99.25, -99.04), ylim = c(19.262, 19.50), expand = FALSE) +
   tema_mapa
 guardar(g_dos, "f11_mapa_lamina", 4.4, 4.6)
+# Lámina 11: barras agrupadas, misma escala para los tres lugares. Marzo en gris, junio en el color del lugar.
+LUG <- c("Centro
+41 zonas en rojo", "Junto al estadio
+a menos de 3 km", "Toda la ciudad
+promedio")
+vm <- vb[vb$banda == "Muchos", ]
+d11 <- data.frame(lugar = rep(LUG, 2), mes = rep(c("Marzo de 2026", "Junio de 2026"), each = 3),
+                  v = 100 * c(vm$comp_mar / vm$viviendas, EST3$comp_mar / EST3$viviendas, sum(vb$comp_mar) / sum(vb$viviendas),
+                              vm$comp_jun / vm$viviendas, EST3$comp_jun / EST3$viviendas, sum(vb$comp_jun) / sum(vb$viviendas))) |>
+  mutate(lugar = factor(lugar, rev(LUG)), mes = factor(mes, c("Marzo de 2026", "Junio de 2026")),
+         col = ifelse(mes == "Marzo de 2026", "#c3c8cf", c(COL$presion, COL$oferta, "#4b5563")[match(lugar, LUG)]))
+f11b <- ggplot(d11, aes(v, lugar, group = mes)) +
+  geom_col(position = position_dodge(width = .8, reverse = TRUE), width = .74, fill = d11$col) +
+  geom_text(aes(x = v + .15, label = formatC(v, format = "f", digits = 1), color = mes), position = position_dodge(width = .8, reverse = TRUE),
+            hjust = 0, size = 3.6, family = FUENTE, fontface = "bold") +
+  geom_point(aes(fill = mes), x = -100, shape = 22, size = 4.5, stroke = 0) +   # solo para la leyenda
+  scale_fill_manual(values = c(`Marzo de 2026` = "#c3c8cf", `Junio de 2026` = COL$ink), name = NULL) +
+  scale_color_manual(values = c(`Marzo de 2026` = "#6b7280", `Junio de 2026` = COL$ink), guide = "none") +
+  scale_x_continuous(limits = c(0, 10.4), breaks = 0:10, expand = expansion(mult = c(0, 0))) +
+  labs(x = "Alojamientos completos de Airbnb por cada 100 viviendas", y = NULL) +
+  tema + theme(panel.grid.major.y = element_blank(), panel.grid.major.x = element_line(color = "#e5e7eb", linewidth = .3),
+               axis.text.y = element_text(color = COL$ink, size = 10.5, lineheight = 1.1, hjust = 0), axis.text.x = element_text(size = 9.5, color = COL$muted),
+               axis.title.x = element_text(size = 9.5, color = COL$muted, margin = margin(8, 0, 0, 0)),
+               axis.line.x = element_line(color = "#9ca3af", linewidth = .4), axis.ticks.x = element_line(color = "#9ca3af", linewidth = .3),
+               legend.position = "top", legend.justification = "left", legend.direction = "horizontal", legend.text = element_text(size = 10),
+               legend.key.spacing.x = unit(18, "pt"), plot.margin = margin(4, 10, 4, 4)) +
+  guides(fill = guide_legend(override.aes = list(size = 5)))
+guardar(f11b, "f11_barras_lamina", 6.6, 3.9)
 
 writeBin(charToRaw(enc2utf8(as.character(toJSON(cifras, auto_unbox = TRUE, digits = 4, pretty = TRUE, dataframe = "rows")))), "presentacion/cifras.json")
 cat("listo\n")

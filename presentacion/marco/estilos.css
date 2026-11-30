@@ -542,3 +542,8 @@ svg .nota-g { font: 600 22px var(--sans); fill: var(--oferta); }
 .viv-t { margin: 0 0 10px; }
 .vr { grid-template-columns: minmax(0, 1fr) auto; }
 .vr-n { white-space: nowrap; }
+
+/* vivienda: gráfica de barras y una frase debajo */
+.viv-d { gap: 28px; justify-content: center; min-height: 0; }
+.viv-g { margin: 0; flex: 1 1 auto; min-height: 0; display: flex; }
+.viv-g img { width: 100%; height: 100%; object-fit: contain; object-position: left center; }

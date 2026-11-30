@@ -353,9 +353,7 @@ P.append(lamina(
     "5 · ¿Y la vivienda? Donde Airbnb compite con la vivienda no es el estadio, es el centro",
     f"""<div class="viv relleno">{figura('fig:f11_mapa_lamina', 1300)}
   <div class="viv-d">
-    <div><p class="viv-t">Alojamientos completos de Airbnb por cada 100 viviendas</p>
-      <p class="waf-ley">Tono oscuro: marzo de 2026. Tono claro: lo que se sumó hasta junio.</p></div>
-    <div class="vr-l">{"".join(fila_v(*f) for f in FILAS_V)}</div>
+    {figura('fig:f11_barras_lamina', 1700, 'fig viv-g')}
     <p class="viv-c">Junto al estadio, Airbnb se duplicó, pero sigue siendo menos de 1 de cada 100 viviendas.
       En el centro ya era 1 de cada {VM['uno_mar']:.0f} y ahí llegó la mitad de lo nuevo: es ahí donde la renta corta compite con quien vive en la zona.</p>
   </div>

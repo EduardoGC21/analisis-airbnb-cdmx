@@ -66,7 +66,7 @@ Cada bloque dice qué se ve en la lámina y qué se dice. Las notas aparecen con
 
 ## 11 · 5 · ¿Y la vivienda? Donde Airbnb compite con la vivienda no es el estadio, es el centro
 
-**Ver.** El mapa tiene dos lugares: en azul, las zonas a menos de 3 km del Estadio Azteca, donde vimos el efecto del Mundial; en rojo, las 41 zonas del centro que en marzo ya tenían más Airbnb. A la derecha, la misma medida para los dos y para la ciudad: alojamientos completos por cada 100 viviendas, en marzo (tono oscuro) y lo que se sumó hasta junio (tono claro). Las tres barras usan la misma escala.
+**Ver.** El mapa tiene dos lugares: en azul, las zonas a menos de 3 km del Estadio Azteca, donde vimos el efecto del Mundial; en rojo, las 41 zonas del centro que en marzo ya tenían más Airbnb. A la derecha, una gráfica de barras: alojamientos completos de Airbnb por cada 100 viviendas en marzo (gris) y en junio (color), para el centro, junto al estadio y el promedio de la ciudad, con el mismo eje.
 
 **Decir.** Hasta aquí vimos que el Mundial se nota junto al estadio. Pero para la vivienda la pregunta es otra: ¿dónde ocupa Airbnb una parte grande de las casas? Junto al estadio, Airbnb se duplicó, de 0.3 a 0.6 por cada 100 viviendas; aun así apenas llega al promedio de la ciudad. En el centro ya eran 7 de cada 100 en marzo, y en junio 9. Ahí llegó más de la mitad de los anuncios que entraron. Entonces el crecimiento más rápido está junto al estadio, pero donde la renta corta compite con quien vive en la zona es el centro, y ahí es donde hay que vigilar la meta 11.1.
 
