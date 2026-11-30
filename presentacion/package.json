@@ -1,0 +1,11 @@
+{
+  "name": "reveal-presentation",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "vendor": "node vendor.mjs"
+  },
+  "dependencies": {
+    "reveal.js": "6.0.2"
+  }
+}
