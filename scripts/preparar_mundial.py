@@ -1,16 +1,16 @@
 """Insumos de la historia del Mundial para el tablero, el reporte y la presentación.
 
 Lee el panel de anuncios (nueve cortes de Inside Airbnb) y escribe en app/datos/:
-  mundial_anuncios.csv  un renglón por anuncio de junio de 2026 con su estado frente a marzo,
+  mundial_anuncios.csv.gz  un renglón por anuncio de junio de 2026 con su estado frente a marzo,
                         distancia al Estadio Azteca, anillo, reseñas, tamaño de la cuenta y precio
-  mundial_marzo.csv     un renglón por anuncio de marzo de 2026 (para contar los que salen y la base de cada anillo)
+  mundial_marzo.csv.gz     un renglón por anuncio de marzo de 2026 (para contar los que salen y la base de cada anillo)
   mundial_serie.csv     anuncios por corte (los nueve)
 
 Estados (junio frente a marzo de 2026):
   permanece  estaba en marzo y sigue en junio
   reaparece  no estaba en marzo, pero sí en algún corte anterior del panel
   nuevo      nunca lo habíamos visto en el panel
-  sale       estaba en marzo y ya no en junio (solo en mundial_marzo.csv)
+  sale       estaba en marzo y ya no en junio (solo en mundial_marzo.csv.gz)
 
 Uso, desde la raíz del repositorio:  python scripts/preparar_mundial.py
 """
@@ -22,6 +22,7 @@ import pandas as pd
 RAIZ = Path(__file__).resolve().parents[1]
 PANEL = RAIZ / "datos_crudos" / "airbnb_listings_panel.parquet"
 SALIDA = RAIZ / "app" / "datos"
+GZ = {"method": "gzip", "mtime": 0}   # los CSV por anuncio van comprimidos
 ESTADIO = (19.3029, -99.1505)          # Estadio Azteca (Ciudad de México)
 ANILLOS = [0, 3, 6, 10, 15, np.inf]
 NOMBRES = ["0 a 3 km", "3 a 6 km", "6 a 10 km", "10 a 15 km", "más de 15 km"]
@@ -70,9 +71,9 @@ jun["precio"] = jun.price_for_analysis_mxn.where(jun.price_is_usable.fillna(Fals
 cols = ["listing_id", "host_id", "alcaldia", "h3", "h3_8", "h3_7", "latitude", "longitude", "km", "anillo", "estado", "room_type",
         "is_entire_home", "sin_resenas", "tamano", "precio"]
 SALIDA.mkdir(parents=True, exist_ok=True)
-jun[cols].rename(columns={"latitude": "lat", "longitude": "lng", "is_entire_home": "completo"}).to_csv(SALIDA / "mundial_anuncios.csv", index=False)
+jun[cols].rename(columns={"latitude": "lat", "longitude": "lng", "is_entire_home": "completo"}).to_csv(SALIDA / "mundial_anuncios.csv.gz", index=False, compression=GZ)
 mar[["listing_id", "alcaldia", "h3", "h3_8", "km", "anillo", "estado", "is_entire_home"]].rename(
-    columns={"is_entire_home": "completo"}).to_csv(SALIDA / "mundial_marzo.csv", index=False)
+    columns={"is_entire_home": "completo"}).to_csv(SALIDA / "mundial_marzo.csv.gz", index=False, compression=GZ)
 serie.to_csv(SALIDA / "mundial_serie.csv", index=False)
 
 # ---- mismo periodo de 2023 (sin Mundial), para comparar: 29 de marzo → 27 de junio de 2023.
@@ -89,8 +90,8 @@ for d in (jun23, mar23):
     d["h3_7"] = [h3.cell_to_parent(c, 7) if isinstance(c, str) else None for c in d.h3]
 jun23["precio"] = jun23.price_for_analysis_mxn.where(jun23.price_is_usable.fillna(False))
 jun23[["listing_id", "alcaldia", "h3_8", "h3_7", "latitude", "longitude", "km", "anillo", "estado", "room_type", "precio"]].rename(
-    columns={"latitude": "lat", "longitude": "lng"}).to_csv(SALIDA / "mundial_anuncios_2023.csv", index=False)
-mar23[["listing_id", "alcaldia", "h3_8", "h3_7", "km", "anillo", "estado"]].to_csv(SALIDA / "mundial_marzo_2023.csv", index=False)
+    columns={"latitude": "lat", "longitude": "lng"}).to_csv(SALIDA / "mundial_anuncios_2023.csv.gz", index=False, compression=GZ)
+mar23[["listing_id", "alcaldia", "h3_8", "h3_7", "km", "anillo", "estado"]].to_csv(SALIDA / "mundial_marzo_2023.csv.gz", index=False, compression=GZ)
 g23 = pd.DataFrame({"marzo": mar23.groupby("anillo").size(), "junio": jun23.groupby("anillo").size()}).reindex(NOMBRES)
 g23["crec"] = 100 * (g23.junio / g23.marzo - 1)
 print("2023:", len(mar23), "→", len(jun23), "entran", (jun23.estado == "entra").sum()); print(g23.round(1))
