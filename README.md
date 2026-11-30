@@ -1,6 +1,6 @@
 # Airbnb en la CDMX y el Mundial 2026
 
-Proyecto final de Visualización de Información (ITAM), Equipo 3. Esta carpeta tiene todo lo necesario para compilar el reporte técnico y correr el cuadro de mando en Shiny. Todas las rutas son relativas a esta carpeta.
+Proyecto final de Visualización de Información (ITAM), Equipo 3. Esta carpeta tiene todo lo necesario para compilar el reporte técnico, correr el cuadro de mando en Shiny y abrir la presentación. Todas las rutas son relativas a esta carpeta.
 
 ## Qué contiene
 
@@ -8,12 +8,20 @@ Proyecto final de Visualización de Información (ITAM), Equipo 3. Esta carpeta 
 |---|---|
 | `reporte_final.Rmd` | Fuente del reporte técnico. Es el único .Rmd y produce el PDF. |
 | `reporte_final.pdf` | Reporte técnico compilado. |
-| `app/app.R` | Cuadro de mando en Shiny: cuatro páginas narrativas y una de datos. |
-| `app/data/` | Las seis tablas que lee la app. |
+| `app/app.R` | Cuadro de mando en Shiny: una página por pregunta de la historia del Mundial, más una de método y datos. |
+| `app/datos/` | Las tablas que lee la app (`.rds` y `.csv`). |
+| `app/www/` | Estilo y fuentes del cuadro de mando. |
+| `app/DISENO.md` | Preguntas de diseño del cuadro de mando y las decisiones que tomamos. |
+| `app/preparar_datos.R` | Genera los `.rds` de `app/datos/` a partir de los datos crudos del proyecto. |
+| `presentacion/airbnb-mundial-cdmx.html` | La presentación: 14 láminas en un solo archivo, sin conexión a internet. |
+| `presentacion/airbnb-mundial-cdmx.pdf` | La misma presentación en PDF. |
+| `presentacion/guion.md` | Qué se ve y qué se dice en cada lámina. |
+| `presentacion/construir.py`, `figuras.R`, `capturar.py`, `marco/` | Arman la presentación (ver abajo). `cifras.json` tiene las cifras que cita. |
 | `datos/` | Las tablas pequeñas y los mapas (geojson de alcaldías y de hexágonos) que lee el reporte. |
 | `capturas/` | Las dos capturas del cuadro de mando que se insertan en el reporte. |
-| `scripts/preparar_datos_final.py` | Genera `datos/` y `app/data/` a partir del panel de anuncios. |
-| `requirements.txt` | Paquetes de Python del script. |
+| `scripts/preparar_datos_final.py` | Genera `datos/` a partir del panel de anuncios. |
+| `scripts/preparar_mundial.py` | Genera `app/datos/mundial_*.csv` a partir del panel de anuncios. |
+| `requirements.txt` | Paquetes de Python de los scripts y de la presentación. |
 | `paquetes_R.R` | Instala los paquetes de R que falten. |
 
 ## Qué instalar
@@ -21,7 +29,8 @@ Proyecto final de Visualización de Información (ITAM), Equipo 3. Esta carpeta 
 - **R 4.6 o más reciente.** Después, desde esta carpeta: `Rscript paquetes_R.R`.
 - **Pandoc**, que viene con RStudio o se instala desde pandoc.org.
 - **LaTeX**, para el PDF. Si no lo tienen, en R: `install.packages("tinytex"); tinytex::install_tinytex()`.
-- **Python 3.11 o más reciente.** Solo hace falta para regenerar los datos: `python -m pip install -r requirements.txt`.
+- **Python 3.11 o más reciente.** Solo hace falta para regenerar los datos o la presentación: `python -m pip install -r requirements.txt`.
+- **Chrome o Edge**, solo para volver a imprimir el PDF de la presentación.
 
 ## Cómo compilar el reporte
 
@@ -41,14 +50,30 @@ Desde esta carpeta, en R:
 shiny::runApp("app")
 ```
 
-Se abre en el navegador. En "2. Dónde", un clic en una alcaldía filtra las gráficas y cifras de esa pestaña y de "3. Quién y cuánto", además de la tabla de "Datos". La serie de "1. El repunte" siempre muestra el total de la ciudad. Un segundo clic en la alcaldía o el botón "Ver toda la CDMX" restablece la vista general.
+Se abre en el navegador. Cada página responde una pregunta de la historia: cuánto creció la oferta antes del Mundial, dónde, quién entró, cuánto piden y qué significa para la vivienda. Un clic en una alcaldía del mapa filtra las cifras y gráficas de la página; un segundo clic, o el botón para ver toda la ciudad, regresa a la vista general.
+
+## Cómo ver la presentación
+
+Abrir `presentacion/airbnb-mundial-cdmx.html` en el navegador. Las flechas avanzan, `F` pone pantalla completa, `N` muestra las notas del guion y `O` la vista general. También está en PDF.
+
+Para volver a armarla después de cambiar datos o texto, desde esta carpeta:
+
+```bash
+Rscript presentacion/figuras.R                                   # figuras y cifras: presentacion/figuras/ y presentacion/cifras.json
+Rscript -e "shiny::runApp('app', port = 4321)"                   # en otra terminal, para las capturas
+python -m playwright install chromium && python presentacion/capturar.py   # capturas del cuadro de mando: presentacion/capturas/
+python presentacion/construir.py                                 # presentacion/airbnb-mundial-cdmx.html y .pdf
+```
+
+Las figuras y capturas (PNG) no se guardan en el repositorio: el HTML y el PDF ya las llevan dentro, y estos pasos las vuelven a generar.
 
 ## Cómo regenerar los datos (opcional)
 
-`datos/` y `app/data/` ya vienen listos. Para generarlos desde cero hace falta el panel de anuncios `airbnb_listings_panel.parquet`, en una carpeta `datos_crudos/` dentro de esta carpeta. Después, desde esta carpeta:
+`datos/` y `app/datos/` ya vienen listos. Para generarlos desde cero hace falta el panel de anuncios `airbnb_listings_panel.parquet`, en una carpeta `datos_crudos/` dentro de esta carpeta. Después, desde esta carpeta:
 
 ```bash
-python scripts/preparar_datos_final.py
+python scripts/preparar_datos_final.py   # datos/ del reporte
+python scripts/preparar_mundial.py       # app/datos/mundial_*.csv
 ```
 
 El panel no se incluye por su tamaño. Se arma con los cortes de Inside Airbnb para la Ciudad de México, una fila por anuncio y por corte:

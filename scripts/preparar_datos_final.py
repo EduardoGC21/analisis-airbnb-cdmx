@@ -2,7 +2,7 @@
 Prepara los datos chicos de la historia final (Airbnb CDMX, junio de 2026 y el Mundial).
 
 Lee el panel de anuncios (datos_crudos/, no incluido por su tamaño) y escribe archivos
-livianos en datos/ (los lee el reporte). Al final copia a app/data/ los que lee la app.
+livianos en datos/ (los lee el reporte).
 Los CSV no llevan identificadores de anuncio ni de anfitrión, ni nombres, ni coordenadas
 exactas de cada anuncio. El mapa usa celdas de ~500 m con conteos.
 
@@ -10,7 +10,6 @@ Correr desde la carpeta entrega_final/:
     python scripts/preparar_datos_final.py
 """
 import json
-import shutil
 from pathlib import Path
 
 import numpy as np
@@ -20,9 +19,7 @@ RAIZ = Path(__file__).resolve().parents[1]                 # entrega_final/
 PANEL = RAIZ / "datos_crudos" / "airbnb_listings_panel.parquet"   # no incluido: ver README.md
 GEOJSON = RAIZ / "datos" / "alcaldias_insideairbnb_2026-06-15.geojson"
 SALIDA = RAIZ / "datos"                                      # lo lee el reporte
-APP = RAIZ / "app" / "data"                                  # lo lee la app
 SALIDA.mkdir(exist_ok=True)
-APP.mkdir(parents=True, exist_ok=True)
 if not PANEL.exists():
     raise SystemExit(f"Falta el panel de anuncios: {PANEL.relative_to(RAIZ)}. Ver README.md, sección de datos.")
 
@@ -173,9 +170,3 @@ clave = {
 print(json.dumps(clave, ensure_ascii=False, indent=2))
 print(anillos.to_string(index=False))
 print(conc.to_string(index=False))
-# La app lee solo seis de estos archivos: se copian a app/data/
-for nombre in ["serie_cortes.csv", "anuncios_mar_jun.csv", "celdas_mapa.csv",
-               "alcaldias_resumen.csv", "alcaldias.geojson", "cifras_clave.json"]:
-    shutil.copy2(SALIDA / nombre, APP / nombre)
-for f in sorted(APP.iterdir()):
-    print(f"app/data/{f.name:28s}{f.stat().st_size / 1024:9.1f} KB")
