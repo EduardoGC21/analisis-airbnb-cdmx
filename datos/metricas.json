@@ -1,0 +1,63 @@
+{
+  "version": 11,
+  "motor": "R / ggplot2",
+  "script": "scripts/resultados_parciales.R",
+  "n_figuras": 6,
+  "archivos": ["rp01_catalogo", "rp02_aporte_alcaldias", "rp03_cuentas_grandes", "rp04_calificaciones", "rp05_oferta_vivienda", "rp06_entorno"],
+  "paginas": 4,
+  "figuras_por_pagina": [2, 2, 1, 1],
+  "perfiles": 6,
+  "variables_contexto": 112,
+  "subfamilias": 20,
+  "tipografia": "Arial",
+  "paleta_perfiles": {
+    "A": "#416B9A",
+    "B": "#2D8C82",
+    "C": "#C3A052",
+    "D": "#BE7468",
+    "E": "#8D7BA8",
+    "F": "#7C946E"
+  },
+  "catalogo": {
+    "marzo": 22770,
+    "junio": 31430,
+    "saldo": 8660,
+    "crecimiento_pct": 38.032498902064127
+  },
+  "territorio": {
+    "cuatro_primeras_pct": 78.960739030023092,
+    "resto": 1822,
+    "cuauhtemoc": 3325
+  },
+  "cuentas": {
+    "total": 14107,
+    "veinte_mas": 134,
+    "anuncios": 5317,
+    "cuentas_pct": 0.94988303679024599,
+    "anuncios_pct": 16.916958320076361,
+    "promedio": 39.679104477611943
+  },
+  "calificaciones": {
+    "muestra": 21273,
+    "umbral": 4.5,
+    "privadas_1": 4.3030869971936392,
+    "privadas_20": 18.678526048284624,
+    "completos_1": 2.5673940949935816,
+    "completos_20": 8.5369936391027785
+  },
+  "vivienda": {
+    "zonas": 905,
+    "completos": 20891,
+    "anuncios_A": 82.600162749509352,
+    "vivienda_A": 22.85866316385788
+  },
+  "alta_presencia": {
+    "zonas": 60,
+    "resto": 845,
+    "umbral": 20,
+    "anuncios_pct": 69.460533243980663,
+    "vivienda_pct": 7.0966628749039229
+  },
+  "R_version": "R version 4.6.1 (2026-06-24 ucrt)",
+  "archivos_fuente_modificados": false
+}

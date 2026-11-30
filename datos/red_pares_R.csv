@@ -1,0 +1,121 @@
+"Source","Target","Weight","Type","Jaccard"
+"Álvaro Obregón","Azcapotzalco",1,"Undirected",0.00126903553299492
+"Álvaro Obregón","Benito Juárez",43,"Undirected",0.0154731917956099
+"Azcapotzalco","Benito Juárez",3,"Undirected",0.00125104253544621
+"Álvaro Obregón","Coyoacán",19,"Undirected",0.00956696878147029
+"Azcapotzalco","Coyoacán",2,"Undirected",0.00126422250316056
+"Benito Juárez","Coyoacán",47,"Undirected",0.0131652661064426
+"Álvaro Obregón","Cuajimalpa de Morelos",10,"Undirected",0.0123152709359606
+"Azcapotzalco","Cuajimalpa de Morelos",0,"Undirected",0
+"Benito Juárez","Cuajimalpa de Morelos",9,"Undirected",0.00371134020618557
+"Coyoacán","Cuajimalpa de Morelos",4,"Undirected",0.00247985120892746
+"Álvaro Obregón","Cuauhtémoc",44,"Undirected",0.00674432863274065
+"Azcapotzalco","Cuauhtémoc",18,"Undirected",0.00293685756240822
+"Benito Juárez","Cuauhtémoc",218,"Undirected",0.0273800552624969
+"Coyoacán","Cuauhtémoc",73,"Undirected",0.0100137174211248
+"Cuajimalpa de Morelos","Cuauhtémoc",22,"Undirected",0.00357258850276064
+"Álvaro Obregón","Gustavo A. Madero",0,"Undirected",0
+"Azcapotzalco","Gustavo A. Madero",5,"Undirected",0.010752688172043
+"Benito Juárez","Gustavo A. Madero",3,"Undirected",0.0012
+"Coyoacán","Gustavo A. Madero",2,"Undirected",0.00118764845605701
+"Cuajimalpa de Morelos","Gustavo A. Madero",0,"Undirected",0
+"Cuauhtémoc","Gustavo A. Madero",12,"Undirected",0.00192400192400192
+"Álvaro Obregón","Iztacalco",1,"Undirected",0.00101317122593718
+"Azcapotzalco","Iztacalco",0,"Undirected",0
+"Benito Juárez","Iztacalco",16,"Undirected",0.00619195046439629
+"Coyoacán","Iztacalco",2,"Undirected",0.00112296462661426
+"Cuajimalpa de Morelos","Iztacalco",0,"Undirected",0
+"Cuauhtémoc","Iztacalco",12,"Undirected",0.00189453741711399
+"Gustavo A. Madero","Iztacalco",0,"Undirected",0
+"Álvaro Obregón","Iztapalapa",2,"Undirected",0.0024390243902439
+"Azcapotzalco","Iztapalapa",0,"Undirected",0
+"Benito Juárez","Iztapalapa",2,"Undirected",0.000822368421052632
+"Coyoacán","Iztapalapa",5,"Undirected",0.00310173697270471
+"Cuajimalpa de Morelos","Iztapalapa",0,"Undirected",0
+"Cuauhtémoc","Iztapalapa",3,"Undirected",0.000485672656629432
+"Gustavo A. Madero","Iztapalapa",2,"Undirected",0.00399201596806387
+"Iztacalco","Iztapalapa",4,"Undirected",0.00671140939597315
+"Álvaro Obregón","La Magdalena Contreras",5,"Undirected",0.00732064421669107
+"Azcapotzalco","La Magdalena Contreras",0,"Undirected",0
+"Benito Juárez","La Magdalena Contreras",3,"Undirected",0.00130605137135394
+"Coyoacán","La Magdalena Contreras",3,"Undirected",0.00202702702702703
+"Cuajimalpa de Morelos","La Magdalena Contreras",0,"Undirected",0
+"Cuauhtémoc","La Magdalena Contreras",2,"Undirected",0.000330906684315023
+"Gustavo A. Madero","La Magdalena Contreras",0,"Undirected",0
+"Iztacalco","La Magdalena Contreras",0,"Undirected",0
+"Iztapalapa","La Magdalena Contreras",0,"Undirected",0
+"Álvaro Obregón","Miguel Hidalgo",30,"Undirected",0.0108030248469571
+"Azcapotzalco","Miguel Hidalgo",10,"Undirected",0.00420875420875421
+"Benito Juárez","Miguel Hidalgo",94,"Undirected",0.0217341040462428
+"Coyoacán","Miguel Hidalgo",36,"Undirected",0.0100953449242849
+"Cuajimalpa de Morelos","Miguel Hidalgo",18,"Undirected",0.00749687630154102
+"Cuauhtémoc","Miguel Hidalgo",334,"Undirected",0.0426510024262546
+"Gustavo A. Madero","Miguel Hidalgo",2,"Undirected",0.00080450522928399
+"Iztacalco","Miguel Hidalgo",5,"Undirected",0.00193798449612403
+"Iztapalapa","Miguel Hidalgo",0,"Undirected",0
+"La Magdalena Contreras","Miguel Hidalgo",2,"Undirected",0.000876040297853701
+"Álvaro Obregón","Milpa Alta",0,"Undirected",0
+"Azcapotzalco","Milpa Alta",0,"Undirected",0
+"Benito Juárez","Milpa Alta",0,"Undirected",0
+"Coyoacán","Milpa Alta",0,"Undirected",0
+"Cuajimalpa de Morelos","Milpa Alta",0,"Undirected",0
+"Cuauhtémoc","Milpa Alta",0,"Undirected",0
+"Gustavo A. Madero","Milpa Alta",0,"Undirected",0
+"Iztacalco","Milpa Alta",0,"Undirected",0
+"Iztapalapa","Milpa Alta",0,"Undirected",0
+"La Magdalena Contreras","Milpa Alta",0,"Undirected",0
+"Miguel Hidalgo","Milpa Alta",0,"Undirected",0
+"Álvaro Obregón","Tláhuac",0,"Undirected",0
+"Azcapotzalco","Tláhuac",0,"Undirected",0
+"Benito Juárez","Tláhuac",0,"Undirected",0
+"Coyoacán","Tláhuac",0,"Undirected",0
+"Cuajimalpa de Morelos","Tláhuac",0,"Undirected",0
+"Cuauhtémoc","Tláhuac",0,"Undirected",0
+"Gustavo A. Madero","Tláhuac",1,"Undirected",0.00321543408360129
+"Iztacalco","Tláhuac",0,"Undirected",0
+"Iztapalapa","Tláhuac",0,"Undirected",0
+"La Magdalena Contreras","Tláhuac",0,"Undirected",0
+"Miguel Hidalgo","Tláhuac",0,"Undirected",0
+"Milpa Alta","Tláhuac",0,"Undirected",0
+"Álvaro Obregón","Tlalpan",6,"Undirected",0.00479233226837061
+"Azcapotzalco","Tlalpan",0,"Undirected",0
+"Benito Juárez","Tlalpan",23,"Undirected",0.00807867931155602
+"Coyoacán","Tlalpan",23,"Undirected",0.0113300492610837
+"Cuajimalpa de Morelos","Tlalpan",2,"Undirected",0.00230414746543779
+"Cuauhtémoc","Tlalpan",28,"Undirected",0.0042501517911354
+"Gustavo A. Madero","Tlalpan",1,"Undirected",0.00106609808102345
+"Iztacalco","Tlalpan",3,"Undirected",0.00290416263310745
+"Iztapalapa","Tlalpan",0,"Undirected",0
+"La Magdalena Contreras","Tlalpan",0,"Undirected",0
+"Miguel Hidalgo","Tlalpan",12,"Undirected",0.00422089342244108
+"Milpa Alta","Tlalpan",0,"Undirected",0
+"Tláhuac","Tlalpan",0,"Undirected",0
+"Álvaro Obregón","Venustiano Carranza",2,"Undirected",0.00173913043478261
+"Azcapotzalco","Venustiano Carranza",3,"Undirected",0.00412087912087912
+"Benito Juárez","Venustiano Carranza",11,"Undirected",0.00399564111877951
+"Coyoacán","Venustiano Carranza",6,"Undirected",0.00309119010819165
+"Cuajimalpa de Morelos","Venustiano Carranza",2,"Undirected",0.0026246719160105
+"Cuauhtémoc","Venustiano Carranza",27,"Undirected",0.004164738546969
+"Gustavo A. Madero","Venustiano Carranza",5,"Undirected",0.00603864734299517
+"Iztacalco","Venustiano Carranza",13,"Undirected",0.0141766630316249
+"Iztapalapa","Venustiano Carranza",3,"Undirected",0.00394218134034166
+"La Magdalena Contreras","Venustiano Carranza",0,"Undirected",0
+"Miguel Hidalgo","Venustiano Carranza",11,"Undirected",0.00401753104455807
+"Milpa Alta","Venustiano Carranza",0,"Undirected",0
+"Tláhuac","Venustiano Carranza",0,"Undirected",0
+"Tlalpan","Venustiano Carranza",2,"Undirected",0.00166944908180301
+"Álvaro Obregón","Xochimilco",1,"Undirected",0.00131406044678055
+"Azcapotzalco","Xochimilco",0,"Undirected",0
+"Benito Juárez","Xochimilco",3,"Undirected",0.00126528890763391
+"Coyoacán","Xochimilco",2,"Undirected",0.00128617363344051
+"Cuajimalpa de Morelos","Xochimilco",0,"Undirected",0
+"Cuauhtémoc","Xochimilco",3,"Undirected",0.000490436488474743
+"Gustavo A. Madero","Xochimilco",0,"Undirected",0
+"Iztacalco","Xochimilco",0,"Undirected",0
+"Iztapalapa","Xochimilco",0,"Undirected",0
+"La Magdalena Contreras","Xochimilco",0,"Undirected",0
+"Miguel Hidalgo","Xochimilco",2,"Undirected",0.000848536274925753
+"Milpa Alta","Xochimilco",0,"Undirected",0
+"Tláhuac","Xochimilco",1,"Undirected",0.00549450549450549
+"Tlalpan","Xochimilco",4,"Undirected",0.00496277915632754
+"Venustiano Carranza","Xochimilco",0,"Undirected",0

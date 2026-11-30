@@ -1,0 +1,158 @@
+{
+  "version": 8,
+  "motor": "R / ggplot2 / sf",
+  "script": "scripts/figuras_proyecto.R",
+  "n_figuras": 7,
+  "n_figuras_resultados": 4,
+  "perfiles": 6,
+  "tipografia": "Arial",
+  "paleta": "Colores cualitativos para perfiles; azul secuencial para magnitudes",
+  "paleta_perfiles": {
+    "A": "#416B9A",
+    "B": "#2D8C82",
+    "C": "#C3A052",
+    "D": "#BE7468",
+    "E": "#8D7BA8",
+    "F": "#7C946E"
+  },
+  "mapas_de_perfiles": 1,
+  "mapa_perfiles_categorico": true,
+  "zonas_contexto": 1002,
+  "zonas_comparables": 905,
+  "hexagonos_completos": 1767,
+  "variables_contexto": 112,
+  "cruce": {
+    "limites_tercios": {
+      "indice_act": [16.056636726546909, 44.870675316034578, 62.747421823020616, 93.343313373253494],
+      "indice_cos": [18.852295409181639, 40.625415834996673, 60.545575515635392, 96.417165668662662]
+    },
+    "minimo_zonas_por_combinacion": 52,
+    "actividad_alta_inmobiliario_bajo": 0.28606872209841455,
+    "actividad_alta_inmobiliario_medio": 1.883447801496057,
+    "actividad_alta_inmobiliario_alto": 28.352603878609649
+  },
+  "catalogo": {
+    "anuncios": [26401, 27051, 23242, 22770, 31430],
+    "completos": [17235, 17713, 15976, 16078, 21000],
+    "flujos": [
+      {
+        "fecha": "2025-09-27",
+        "permanecen": 24492,
+        "salidas": 1909,
+        "primera_observacion": 2315,
+        "reapariciones": 244,
+        "neto": 650,
+        "retencion_pct": 92.769213287375479
+      },
+      {
+        "fecha": "2025-12-29",
+        "permanecen": 20925,
+        "salidas": 6126,
+        "primera_observacion": 2050,
+        "reapariciones": 267,
+        "neto": -3809,
+        "retencion_pct": 77.353887102140405
+      },
+      {
+        "fecha": "2026-03-30",
+        "permanecen": 18792,
+        "salidas": 4450,
+        "primera_observacion": 2493,
+        "reapariciones": 1485,
+        "neto": -472,
+        "retencion_pct": 80.853627054470351
+      },
+      {
+        "fecha": "2026-06-15",
+        "permanecen": 21350,
+        "salidas": 1420,
+        "primera_observacion": 5507,
+        "reapariciones": 4573,
+        "neto": 8660,
+        "retencion_pct": 93.763724198506807
+      }
+    ],
+    "cambio_mar_jun_pct": 38.032498902064127,
+    "salidas_disminuyen_pct": 68.089887640449433
+  },
+  "precios_por_perfil": {
+    "muestra": 20297,
+    "completos": 14607,
+    "privadas": 5690,
+    "sin_perfil": 77,
+    "compartidas_y_hotel_no_graficadas": 270,
+    "regla_cajas": "geom_boxplot: cuartiles y mediana, bigotes 1.5 RIC, outlier.shape=NA"
+  },
+  "sensibilidad": {
+    "zonas_ciudad": 905,
+    "zonas_resto": 818,
+    "zonas_excluidas": 87,
+    "anuncios_excluidos": 14205,
+    "pct_anuncios_excluidos": 67.995787659757795,
+    "inmobiliario_ciudad": 0.72740402876212162,
+    "inmobiliario_resto": 0.67553821243872925
+  },
+  "dispersion": {
+    "zonas_total": 216,
+    "zonas_dibujadas": 201,
+    "extremos_no_dibujados": 15,
+    "limite_superior_mxn": 3454.6331250000003,
+    "rho_total": 0.5100607805744759,
+    "recta_sobre_zonas_dibujadas": true
+  },
+  "mapa_intensidad": {
+    "zonas": 956,
+    "anuncios": 20916,
+    "zonas_alta_tasa": 26,
+    "share_anuncios_alta_tasa": 53.447121820615799,
+    "share_vivienda_alta_tasa": 2.9981112845184303,
+    "comparacion": "Barras apiladas al 100% por las categorias del mapa; sin curva acumulada"
+  },
+  "red": {
+    "nodos": 10,
+    "nodos_universo": 16,
+    "vinculos": 18,
+    "umbral": 15,
+    "georreferenciada": false,
+    "cuentas_multialcaldia": 852,
+    "cuentas_pct": 6.0395548309349971,
+    "anuncios_pct": 23.69392300349984,
+    "anuncios_multialcaldia": 7447,
+    "cuentas_mayor_vinculo": 334,
+    "nodos_omitidos_por_umbral": ["Gustavo A. Madero", "Iztapalapa", "La Magdalena Contreras", "Milpa Alta", "Tláhuac", "Xochimilco"],
+    "area_nodo": "Anuncios observados en la alcaldia",
+    "color_nodo": "Porcentaje de anuncios de cuentas multialcaldia"
+  },
+  "R_version": "R version 4.6.1 (2026-06-24 ucrt)",
+  "paquetes": [
+    {
+      "paquete": "ggplot2",
+      "version": "4.0.3"
+    },
+    {
+      "paquete": "sf",
+      "version": "1.1.3"
+    },
+    {
+      "paquete": "arrow",
+      "version": "25.0.1"
+    },
+    {
+      "paquete": "dplyr",
+      "version": "1.2.1"
+    },
+    {
+      "paquete": "tidyr",
+      "version": "1.3.2"
+    },
+    {
+      "paquete": "svglite",
+      "version": "2.2.2"
+    },
+    {
+      "paquete": "ragg",
+      "version": "1.5.2"
+    }
+  ],
+  "archivos_fuente_modificados": false
+}
