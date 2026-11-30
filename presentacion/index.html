@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Airbnb en la Ciudad de México y el Mundial 2026</title>
+  <meta name="description" content="Análisis de la oferta visible de Airbnb alrededor del Mundial 2026.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="vendor/reveal/reset.css">
+  <link rel="stylesheet" href="vendor/reveal/reveal.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="presenter.css">
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+      <section id="pregunta" aria-labelledby="titulo-pregunta">
+        <div class="slide-body cover">
+          <div class="cover-copy">
+            <p class="course">Instituto Tecnológico Autónomo de México (ITAM)<br>Visualización de Información · Equipo 3</p>
+            <h1 id="titulo-pregunta">¿Dónde conviene sumar inventario para un evento grande?</h1>
+            <p class="cover-subtitle">Airbnb en la Ciudad de México<br>y el Mundial 2026</p>
+            <p class="authors">Braulio César · Rafael Harry Gomar<br>Eduardo García · Tania Hernández<br><time datetime="2026-11-30">30 de noviembre de 2026</time></p>
+          </div>
+          <figure class="cover-map">
+            <img src="assets/portada.svg" alt="Mapa de las alcaldías de la Ciudad de México. El Estadio Azteca se ubica al sur del centro.">
+          </figure>
+        </div>
+        <aside class="notes">Plantear la decisión desde el punto de vista de quien ofrece alojamiento. Inventario se refiere a la cantidad de alojamientos que se ofrecen. El Mundial da el contexto para observar cómo cambió la oferta.</aside>
+      </section>
+
+      <section id="datos" aria-labelledby="titulo-datos">
+        <div class="slide-body">
+          <header><h2 id="titulo-datos">Nueve cortes muestran la oferta visible de Airbnb</h2></header>
+          <div class="data-content">
+            <ol class="timeline" aria-label="Cobertura temporal de los nueve cortes">
+              <li>
+                <p class="period">2023</p>
+                <div class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                <p>Cuatro cortes</p>
+              </li>
+              <li class="missing">
+                <p class="period">2024</p>
+                <div class="ticks" aria-hidden="true"></div>
+                <p>Sin microdatos</p>
+              </li>
+              <li>
+                <p class="period">Jun. 2025 a jun. 2026</p>
+                <div class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+                <p>Cinco cortes</p>
+              </li>
+            </ol>
+            <p class="definition"><strong>Oferta visible</strong><span>Anuncios publicados el día de cada corte, con ubicación aproximada y precio de lista cuando está disponible. El panel carece de datos de reservas y ocupación.</span></p>
+          </div>
+          <footer class="source">Fuentes · Inside Airbnb, nueve cortes. El informe también usa 112 variables de contexto urbano por celda hexagonal H3 y datos de vivienda del Censo 2020 del Instituto Nacional de Estadística y Geografía (INEGI).</footer>
+        </div>
+        <aside class="notes">Cada corte es una instantánea. Los cuatro de 2023 proceden de una copia pública en Kaggle. El estudio compara principalmente el 30 de marzo con el 15 de junio de 2026. El corte de diciembre de 2025 carece de precios. La disponibilidad del calendario tampoco mide reservas.</aside>
+      </section>
+
+      <section id="repunte" aria-labelledby="titulo-repunte">
+        <div class="slide-body">
+          <header><h2 id="titulo-repunte">La oferta visible repuntó 38 % en tres meses</h2></header>
+          <div class="split trend-layout">
+            <figure class="graphic">
+              <img src="assets/repunte.svg" alt="Anuncios visibles. Junio de 2025: 26 401. Septiembre: 27 051. Diciembre: 23 242. Marzo de 2026: 22 770. Junio: 31 430. La línea discontinua marca el nivel de junio de 2025.">
+            </figure>
+            <div class="side-notes">
+              <p><strong class="number">31&#8239;430</strong><span>anuncios el 15 de junio de 2026</span></p>
+              <p><strong class="number secondary">+19 %</strong><span>respecto a junio de 2025. Marzo fue el punto más bajo de la serie.</span></p>
+            </div>
+          </div>
+          <footer class="source"><strong>El último corte fue cuatro días después del partido inaugural.</strong> La evidencia permite constatar la coincidencia temporal. Fuente · Inside Airbnb. Informe final, figura 1.</footer>
+        </div>
+        <aside class="notes">Del primer junio a marzo, el número de anuncios se redujo 14 %. Después creció 38 % en tres meses. La comparación con el mismo mes del año anterior da 19 %. En 2023 se observaron entre 24 224 y 26 760 anuncios. La ausencia de 2024 impide dibujar una serie continua desde 2023. El calendario del Mundial coincide con el repunte. Estos datos no permiten atribuirle el cambio.</aside>
+      </section>
+
+      <section id="anillos" aria-labelledby="titulo-anillos">
+        <div class="slide-body">
+          <header><h2 id="titulo-anillos">A menos de 3 km del estadio, la oferta más que se duplicó</h2></header>
+          <div class="split rings-layout">
+            <figure class="graphic">
+              <img src="assets/anillos.svg" alt="Crecimiento de marzo a junio de 2026. A menos de 3 km: 126 %, de 537 a 1 216. De 3 a 6 km: 65 %, de 1 287 a 2 122. De 6 a 10 km: 52 %, de 2 478 a 3 774. De 10 a 15 km: 32 %, de 13 759 a 18 147. A más de 15 km: 31 %, de 4 709 a 6 171.">
+            </figure>
+            <div class="side-notes">
+              <p><strong class="number">+4&#8239;388</strong><span>anuncios netos entre 10 y 15 km, el mayor aumento en número de anuncios</span></p>
+            </div>
+          </div>
+          <footer class="source">Distancias aproximadas en línea recta al Estadio Azteca. Inside Airbnb desplaza las coordenadas de los anuncios. Fuente · Inside Airbnb. Informe final, figura 2.</footer>
+        </div>
+        <aside class="notes">Comparar primero el crecimiento respecto a la base de marzo. Luego señalar que el anillo de 10 a 15 km aportó más anuncios en términos absolutos. La distancia en línea recta sirve para agrupar, aunque no mide el tiempo de traslado.</aside>
+      </section>
+
+      <section id="mapa" aria-labelledby="titulo-mapa">
+        <div class="slide-body">
+          <header><h2 id="titulo-mapa">El centro concentró las apariciones y reapariciones</h2></header>
+          <div class="split map-layout">
+            <figure class="graphic">
+              <img src="assets/mapa.svg" alt="Mapa de anuncios que aparecen o reaparecen en junio. Cada punto representa una celda de unos 500 metros y su área indica el número de anuncios. Las celdas con más anuncios se agrupan al norte del estadio, sobre todo entre 10 y 15 km.">
+            </figure>
+            <div class="side-notes">
+              <p><strong class="number">10&#8239;080</strong><span>anuncios aparecen o reaparecen en junio. Equivalen al 32 % de la oferta visible de ese mes.</span></p>
+              <p><strong class="number secondary">79 %</strong><span>del aumento neto se concentra en cuatro alcaldías. Cuauhtémoc aporta 3&#8239;325 de los 8&#8239;660 anuncios netos.</span></p>
+            </div>
+          </div>
+          <footer class="source">El mapa agrupa anuncios en celdas de unos 500 m. El aumento neto descuenta los 1&#8239;420 anuncios de marzo ausentes en junio. Fuente · Inside Airbnb. Informe final, figuras 3 y 4.</footer>
+        </div>
+        <aside class="notes">Las cuatro alcaldías son Cuauhtémoc, Miguel Hidalgo, Benito Juárez y Coyoacán. En el mapa cada círculo representa nuevas apariciones y reapariciones en la celda, mientras que el 79 % se calcula con el saldo de apariciones menos salidas. El 32 % tiene como denominador los 31 430 anuncios de junio.</aside>
+      </section>
+
+      <section id="resenas" aria-labelledby="titulo-resenas">
+        <div class="slide-body">
+          <header><h2 id="titulo-resenas">Seis de cada diez anuncios vistos por primera vez carecían de reseñas</h2></header>
+          <div class="split reviews-layout">
+            <div class="reviews" role="group" aria-label="Porcentaje de anuncios sin reseñas por grupo">
+              <p class="measure">Anuncios sin reseñas (%) · junio de 2026</p>
+              <div class="review-row focus">
+                <p>Vistos por primera vez <span>5&#8239;507 anuncios</span></p>
+                <div class="track"><div class="bar" style="--value: 60.6%"></div></div>
+                <strong>60,6 %</strong>
+              </div>
+              <div class="review-row">
+                <p>Reaparecen <span>4&#8239;573 anuncios</span></p>
+                <div class="track"><div class="bar" style="--value: 15.2%"></div></div>
+                <strong>15,2 %</strong>
+              </div>
+              <div class="review-row">
+                <p>Ya estaban en marzo <span>21&#8239;350 anuncios</span></p>
+                <div class="track"><div class="bar" style="--value: 6.9%"></div></div>
+                <strong>6,9 %</strong>
+              </div>
+              <div class="review-axis" aria-hidden="true"><span>0</span><span>50</span><span>100</span></div>
+            </div>
+            <div class="insight"><p>La falta de reseñas sugiere que parte de la oferta podría ser reciente. Para fechar el alta hace falta el historial de publicación.</p></div>
+          </div>
+          <footer class="source">«Visto por primera vez» significa ausente de todos los cortes anteriores del panel, que carece de microdatos de 2024. Fuente · Inside Airbnb. Informe final, figura 5.</footer>
+        </div>
+        <aside class="notes">El grupo de quienes reaparecen tampoco estaba en marzo, pero sí en algún corte anterior. Contrastar el porcentaje sin reseñas de los tres grupos ayuda a interpretar el hallazgo. La fecha real de publicación sigue sin observarse.</aside>
+      </section>
+
+      <section id="anfitriones" aria-labelledby="titulo-anfitriones">
+        <div class="slide-body">
+          <header><h2 id="titulo-anfitriones">Las cuentas con un solo anuncio pesan más entre los vistos por primera vez</h2></header>
+          <div class="host-content">
+            <p class="measure">Proporción de anuncios por tipo de cuenta · junio de 2026 · escala de 0 a 50 %</p>
+            <div class="host-legend" aria-label="Grupos de comparación">
+              <span class="legend-key accent-key">Vistos por primera vez</span>
+              <span class="legend-key base-key">Toda la oferta de junio</span>
+            </div>
+            <div class="hosts" role="group" aria-label="Distribución de los anuncios según cuántos publica su anfitrión">
+              <div class="host-cell highlight">
+                <h3>1 anuncio</h3>
+                <div class="host-bar first" style="--value: 83.8%"><strong>41,9 %</strong></div>
+                <div class="host-bar second" style="--value: 62.6%"><strong>31,3 %</strong></div>
+              </div>
+              <div class="host-cell">
+                <h3>2 a 4</h3>
+                <div class="host-bar first" style="--value: 45.4%"><strong>22,7 %</strong></div>
+                <div class="host-bar second" style="--value: 49.4%"><strong>24,7 %</strong></div>
+              </div>
+              <div class="host-cell">
+                <h3>5 a 19</h3>
+                <div class="host-bar first" style="--value: 37.2%"><strong>18,6 %</strong></div>
+                <div class="host-bar second" style="--value: 54%"><strong>27,0 %</strong></div>
+              </div>
+              <div class="host-cell">
+                <h3>20 o más</h3>
+                <div class="host-bar first" style="--value: 33.8%"><strong>16,9 %</strong></div>
+                <div class="host-bar second" style="--value: 33.8%"><strong>16,9 %</strong></div>
+              </div>
+            </div>
+          </div>
+          <footer class="source">El tamaño de la cuenta se mide por sus anuncios visibles en junio. Se comparan 5&#8239;507 anuncios vistos por primera vez con los 31&#8239;430 del corte. Fuente · Inside Airbnb. Informe final, figura 6.</footer>
+        </div>
+        <aside class="notes">Los porcentajes corresponden a anuncios agrupados por el tamaño de la cuenta que los publica. El grupo visto por primera vez forma parte de toda la oferta de junio. Las cuentas de 20 anuncios o más representan el 16,9 % en ambos grupos.</aside>
+      </section>
+
+      <section id="precios" aria-labelledby="titulo-precios">
+        <div class="slide-body">
+          <header><h2 id="titulo-precios">La mayor brecha de precios de lista se observa a menos de 3 km</h2></header>
+          <div class="split price-layout">
+            <figure class="graphic">
+              <img src="assets/precios.svg" alt="Diagramas de caja del precio de lista por noche en junio, por anillo de distancia. A menos de 3 km, la mediana es de 2 283 pesos para los anuncios que aparecen o reaparecen y de 1 678 para los que ya estaban en marzo. De 3 a 6 km, son 1 484 y 1 301 pesos. Más allá de 6 km, las medianas son menores para los que aparecen o reaparecen.">
+            </figure>
+            <div class="side-notes">
+              <p class="small-heading">A menos de 3 km</p>
+              <p><strong class="number">2&#8239;283</strong><span>Aparecen o reaparecen</span></p>
+              <p><strong class="number secondary">1&#8239;678</strong><span>Ya estaban en marzo</span></p>
+              <p class="price-unit">Medianas en pesos mexicanos (MXN) por noche.</p>
+            </div>
+          </div>
+          <footer class="source">De 3 a 6 km, la brecha se reduce. Más allá de 6 km, la mediana es menor para los anuncios que aparecen o reaparecen. Las cajas muestran el 50 % central y la mediana en escala logarítmica. Fuente · Inside Airbnb. Informe final, figura 8.</footer>
+        </div>
+        <aside class="notes">Se comparan anuncios que aparecen o reaparecen en junio con aquellos que ya estaban en marzo. En los dos grupos se usan precios de junio disponibles y positivos. Entre 3 y 6 km, la brecha de medianas es de 183 pesos. A partir de 6 km cambia de signo. Las tarifas pagadas serían necesarias para evaluar qué precios acepta la demanda.</aside>
+      </section>
+
+      <section id="recomendacion" aria-labelledby="titulo-recomendacion">
+        <div class="slide-body">
+          <header><h2 id="titulo-recomendacion">Estudiar primero la zona cercana y medir la demanda antes de sumar inventario</h2></header>
+          <div class="decision">
+            <div class="decision-rings" aria-label="Comparar las zonas de 0 a 3 km y de 3 a 6 km">
+              <div><strong>0 a 3 km</strong><span>Zona que conviene estudiar primero</span></div>
+              <p>Frente a</p>
+              <div><strong>3 a 6 km</strong><span>Zona de comparación</span></div>
+            </div>
+            <div class="decision-next">
+              <h3>Comparar en fechas equivalentes</h3>
+              <ul>
+                <li>Ocupación de los alojamientos</li>
+                <li>Tarifas efectivamente pagadas</li>
+              </ul>
+              <p>Con esa evidencia se puede evaluar si la demanda justifica añadir alojamiento donde ya creció la oferta.</p>
+            </div>
+          </div>
+          <footer class="source">La oferta visible y los precios de lista describen las condiciones de entrada cerca del estadio. Fuente · Informe final, sección 8.</footer>
+        </div>
+        <aside class="notes">Volver a la pregunta de apertura. El anillo cercano merece estudiarse primero por el aumento de competencia visible y la brecha de precios de lista. Para decidir dónde sumar inventario en otro evento, hacen falta ocupación y tarifas pagadas comparables entre zonas y fechas. La aplicación queda como respaldo para preguntas.</aside>
+      </section>
+
+      <section id="cuadro-de-mando" aria-labelledby="titulo-cuadro">
+        <div class="slide-body">
+          <header><p class="course">Material de respaldo</p><h2 id="titulo-cuadro">El cuadro de mando permite explorar cada alcaldía</h2></header>
+          <div class="split app-layout">
+            <div class="app-shots">
+              <figure class="graphic">
+                <img src="assets/dashboard_1_repunte.png" alt="Captura original de Shiny con la serie de anuncios visibles, el mapa por alcaldía y el crecimiento por anillo.">
+                <figcaption>El repunte · Dónde</figcaption>
+              </figure>
+              <figure class="graphic">
+                <img src="assets/dashboard_2_quien_cuanto.png" alt="Captura original de Shiny con las gráficas de reseñas, precios y tamaño de cuenta.">
+                <figcaption>Quién y cuánto</figcaption>
+              </figure>
+            </div>
+            <div class="side-notes app-notes">
+              <p>Al seleccionar una alcaldía en el mapa se actualizan las cifras y gráficas de <strong>Dónde</strong> y <strong>Quién y cuánto</strong>, además de la tabla de <strong>Datos</strong>.</p>
+              <p>La serie de <strong>El repunte</strong> conserva el total de la ciudad.</p>
+            </div>
+          </div>
+          <footer class="source">Capturas originales de la aplicación Shiny del proyecto. Fuente · Informe final, sección 6. Las instrucciones para abrir la aplicación están en el README principal del repositorio.</footer>
+        </div>
+        <aside class="notes">La alcaldía elegida se conserva al cambiar de página. Para restablecer la vista, volver a seleccionar la alcaldía o usar el botón Ver toda la ciudad. Las capturas muestran la vista general de la aplicación.</aside>
+      </section>
+    </div>
+  </div>
+
+  <script src="vendor/reveal/reveal.js"></script>
+  <script src="vendor/reveal/plugin/notes.js"></script>
+  <script src="deck.js"></script>
+  <script src="presenter.js"></script>
+</body>
+</html>
