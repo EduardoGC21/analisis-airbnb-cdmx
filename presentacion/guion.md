@@ -16,9 +16,9 @@ Cada bloque dice qué se ve en la lámina y qué se dice. Las notas aparecen con
 
 **Decir.** La meta 8.9 pide turismo sostenible: el Mundial trae visitantes y la renta corta les da alojamiento. La meta 11.1 pide vivienda adecuada y asequible: un departamento que se renta por noche deja de estar disponible para quien vive aquí. Nuestra pregunta es cuánto creció la oferta antes del Mundial, dónde, quién la publicó, cuánto pide y qué significa para la vivienda.
 
-## 3 · Datos y método
+## 3 · Fuentes y datos
 
-**Ver.** Arriba, las tres fuentes y para qué usamos cada una. En medio, los nueve cortes de Inside Airbnb, el hueco de 2024 y los dos periodos que comparamos, con la fecha del partido inaugural. Abajo, qué cuenta como «entró» y los cinco anillos.
+**Ver.** Las tres fuentes, una por columna: el logo, qué es y su ficha con la unidad, la cobertura y qué usamos de cada una.
 
 **Decir.** Usamos los cortes de Inside Airbnb, el Censo 2020 y 112 variables urbanas. La comparación central es el corte del 30 de marzo contra el del 15 de junio de 2026, y como referencia usamos las mismas fechas de 2023, cuando no había Mundial. Cada anuncio de junio cae en uno de tres grupos: ya estaba en marzo, reaparece porque lo vimos en un corte anterior, o nunca lo habíamos visto. Además medimos su distancia en línea recta al estadio, en cinco anillos.
 
