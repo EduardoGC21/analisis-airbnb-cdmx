@@ -1,6 +1,6 @@
 # Airbnb en la CDMX y el Mundial 2026
 
-Proyecto final de Visualización de Información (ITAM), Equipo 3. Esta carpeta tiene todo lo necesario para compilar el reporte técnico, correr el cuadro de mando en Shiny y abrir la presentación. Todas las rutas son relativas a esta carpeta.
+Proyecto final de Visualización de Información (ITAM), Equipo 3. Repositorio: <https://github.com/EduardoGC21/analisis-airbnb-cdmx>. Esta carpeta tiene todo lo necesario para compilar el reporte técnico, correr el cuadro de mando en Shiny y abrir la presentación. Todas las rutas son relativas a esta carpeta.
 
 ## Qué contiene
 
@@ -41,6 +41,8 @@ rmarkdown::render("reporte_final.Rmd")
 ```
 
 Produce `reporte_final.pdf` en la misma carpeta. No necesita descargar nada: lee `datos/`, `capturas/` y, para que sus cifras coincidan con el tablero y la presentación, los insumos de `app/datos/` (anillos y precios de 2026, la referencia de 2023 y la vivienda por zona).
+
+Las nueve gráficas del reporte son las mismas de la presentación, en versión sin título (`presentacion/figuras/r01_serie.png` a `r09_vivienda.png`). Las hace `presentacion/figuras.R`; si no existen, el reporte corre ese script antes de compilar.
 
 ## Cómo correr el cuadro de mando
 

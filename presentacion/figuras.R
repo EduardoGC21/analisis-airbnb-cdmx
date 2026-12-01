@@ -79,6 +79,14 @@ f1 <- ggplot(s, aes(x, anuncios)) +
        subtitle = "Anuncios activos de Airbnb en la Ciudad de México en cada corte de Inside Airbnb", x = NULL, y = "Anuncios activos") +
   tema + theme(panel.grid.major.x = element_blank(), axis.text.x = element_text(lineheight = .9))
 guardar(f1, "f01_serie_historia", 6.9, 2.6)
+# Reporte: misma serie sin título y con 2023 en gris, el color de la referencia sin Mundial en todo el reporte.
+f1r <- f1 + labs(title = NULL, subtitle = NULL)
+f1r$layers[[3]]$aes_params$colour <- COL$gris
+f1r$layers[[7]]$data <- etq1 |> filter(x > 4)   # las cifras de 2023 se vuelven a poner abajo, en gris
+f1r <- f1r + geom_point(data = s |> filter(x <= 4), color = COL$gris, size = 1.8) +
+  geom_text(data = etq1 |> filter(x <= 4), aes(label = num(anuncios), vjust = ifelse(x == 1, 2, -1.1)), color = COL$muted,
+            size = 2.4, family = FUENTE, fontface = "bold") +
+  annotate("text", x = 2.5, y = 31500, label = "+5 % de marzo a junio de 2023, sin Mundial", family = FUENTE, size = 2.3, color = COL$muted)
 
 # ---------------------------------------------------------------- F1 la serie: cinco cortes trimestrales continuos
 # Los cortes de 2023 no se grafican: entre diciembre de 2023 y junio de 2025 no hay datos.
@@ -497,25 +505,26 @@ g_dos <- ggplot() +
   tema_mapa
 guardar(g_dos, "f11_mapa_lamina", 4.4, 4.6)
 # Lámina 11: barras agrupadas, misma escala para los tres lugares. Marzo en gris, junio en el color del lugar.
+# Por cada 1,000 viviendas, la misma unidad del tablero y del reporte.
 LUG <- c("Centro
 41 zonas en rojo", "Junto al estadio
 a menos de 3 km", "Toda la ciudad
 promedio")
 vm <- vb[vb$banda == "Muchos", ]
 d11 <- data.frame(lugar = rep(LUG, 2), mes = rep(c("Marzo de 2026", "Junio de 2026"), each = 3),
-                  v = 100 * c(vm$comp_mar / vm$viviendas, EST3$comp_mar / EST3$viviendas, sum(vb$comp_mar) / sum(vb$viviendas),
+                  v = 1000 * c(vm$comp_mar / vm$viviendas, EST3$comp_mar / EST3$viviendas, sum(vb$comp_mar) / sum(vb$viviendas),
                               vm$comp_jun / vm$viviendas, EST3$comp_jun / EST3$viviendas, sum(vb$comp_jun) / sum(vb$viviendas))) |>
   mutate(lugar = factor(lugar, rev(LUG)), mes = factor(mes, c("Marzo de 2026", "Junio de 2026")),
          col = ifelse(mes == "Marzo de 2026", "#c3c8cf", c(COL$presion, COL$oferta, "#4b5563")[match(lugar, LUG)]))
 f11b <- ggplot(d11, aes(v, lugar, group = mes)) +
   geom_col(position = position_dodge(width = .8, reverse = TRUE), width = .74, fill = d11$col) +
-  geom_text(aes(x = v + .15, label = formatC(v, format = "f", digits = 1), color = mes), position = position_dodge(width = .8, reverse = TRUE),
+  geom_text(aes(x = v + 1.5, label = formatC(v, format = "f", digits = 1), color = mes), position = position_dodge(width = .8, reverse = TRUE),
             hjust = 0, size = 3.6, family = FUENTE, fontface = "bold") +
   geom_point(aes(fill = mes), x = -100, shape = 22, size = 4.5, stroke = 0) +   # solo para la leyenda
   scale_fill_manual(values = c(`Marzo de 2026` = "#c3c8cf", `Junio de 2026` = COL$ink), name = NULL) +
   scale_color_manual(values = c(`Marzo de 2026` = "#6b7280", `Junio de 2026` = COL$ink), guide = "none") +
-  scale_x_continuous(limits = c(0, 10.4), breaks = 0:10, expand = expansion(mult = c(0, 0))) +
-  labs(x = "Alojamientos completos de Airbnb por cada 100 viviendas", y = NULL) +
+  scale_x_continuous(limits = c(0, 104), breaks = seq(0, 100, 20), expand = expansion(mult = c(0, 0))) +
+  labs(x = "Alojamientos completos de Airbnb por cada 1,000 viviendas", y = NULL) +
   tema + theme(panel.grid.major.y = element_blank(), panel.grid.major.x = element_line(color = "#e5e7eb", linewidth = .3),
                axis.text.y = element_text(color = COL$ink, size = 10.5, lineheight = 1.1, hjust = 0), axis.text.x = element_text(size = 9.5, color = COL$muted),
                axis.title.x = element_text(size = 9.5, color = COL$muted, margin = margin(8, 0, 0, 0)),
@@ -524,6 +533,60 @@ f11b <- ggplot(d11, aes(v, lugar, group = mes)) +
                legend.key.spacing.x = unit(18, "pt"), plot.margin = margin(4, 10, 4, 4)) +
   guides(fill = guide_legend(override.aes = list(size = 5)))
 guardar(f11b, "f11_barras_lamina", 6.6, 3.45)
+
+# ================================================================ Versiones para el reporte (reporte_final.Rmd)
+# Las mismas figuras, sin título: en el reporte el título va en el texto y la explicación en el pie.
+# Prefijo r: ancho de 6.9 in, el ancho de texto del PDF.
+guardar(f1r, "r01_serie", 6.9, 2.55)
+
+# F2 en el reporte: barras agrupadas con eje; 2026 en los colores del mapa (figura 3), 2023 en gris.
+d2r <- d2 |> mutate(per = factor(ifelse(per == "2026", "2026, con Mundial", "2023, sin Mundial"), c("2023, sin Mundial", "2026, con Mundial")),
+                    et = ifelse(per == "2026, con Mundial", sprintf("%s  (%s → %s)", signo(crec), num(marzo), num(junio)), signo(crec)))
+f2r <- ggplot(d2r, aes(crec, anillo, group = per)) +
+  geom_col(position = position_dodge(width = .8), width = .74, fill = ifelse(d2r$per == "2023, sin Mundial", "#c3c8cf", ANI_COL[as.character(d2r$anillo)])) +
+  geom_text(aes(x = crec + 1.5, label = et, color = per, fontface = ifelse(per == "2026, con Mundial", "bold", "plain")),
+            position = position_dodge(width = .8), hjust = 0, size = 2.5, family = FUENTE) +
+  geom_point(aes(fill = per), x = -100, shape = 22, size = 3.6, stroke = 0) +   # solo para la leyenda
+  scale_fill_manual(values = c(`2026, con Mundial` = COL$oferta, `2023, sin Mundial` = "#c3c8cf"), breaks = c("2026, con Mundial", "2023, sin Mundial"),
+                    labels = c("2026, con Mundial (rojo a azul claro: del anillo más cercano al más lejano)", "2023, mismas fechas, sin Mundial")) +
+  scale_color_manual(values = c(`2026, con Mundial` = COL$ink, `2023, sin Mundial` = COL$muted), guide = "none") +
+  scale_x_continuous(limits = c(0, 175), breaks = seq(0, 125, 25), labels = function(x) paste0(x, " %"), expand = expansion(mult = c(0, 0))) +
+  labs(x = "Cambio en el número de anuncios, de marzo a junio", y = NULL) +
+  tema + theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(color = COL$ink, size = 7.8),
+               axis.line.x = element_line(color = "#9ca3af", linewidth = .3), legend.key.spacing.x = unit(12, "pt"))
+guardar(f2r, "r02_anillos", 6.9, 2.75)
+
+guardar(f3 + labs(title = NULL, subtitle = NULL), "r03_mapa_anillos", 6.9, 3.25)
+f04("r04_alcaldias", 6.9, 3.25, titulo = FALSE)
+guardar(f5 + labs(title = NULL, subtitle = NULL, y = "Anuncios sin ninguna reseña") + theme(axis.title.y = element_text(size = 7.4)),
+        "r05_resenas", 4.4, 2.3)
+guardar(f6 + labs(title = NULL, subtitle = NULL, y = "% de los anuncios del grupo") + theme(axis.title.y = element_text(size = 7.4)),
+        "r06_cuentas", 4.4, 2.3)
+guardar(f7 + labs(title = NULL, subtitle = NULL), "r07_red", 6.9, 3.4)
+guardar(f8 + labs(title = NULL, subtitle = NULL, y = "Precio por noche (escala logarítmica)"), "r08_precio", 6.9, 2.75)
+
+# F9 en el reporte: el mapa de la lámina 11 y las mismas barras, en alojamientos por cada 1,000 viviendas como el tablero.
+d11r <- d11
+f9r <- ggplot(d11r, aes(v, lugar, group = mes)) +
+  geom_col(position = position_dodge(width = .8, reverse = TRUE), width = .74, fill = d11r$col) +
+  geom_text(aes(x = v + 1.5, label = formatC(v, format = "f", digits = 1), color = mes), position = position_dodge(width = .8, reverse = TRUE),
+            hjust = 0, size = 2.5, family = FUENTE, fontface = "bold") +
+  geom_point(aes(fill = mes), x = -100, shape = 22, size = 3.6, stroke = 0) +   # solo para la leyenda
+  scale_fill_manual(values = c(`Marzo de 2026` = "#c3c8cf", `Junio de 2026` = COL$ink), name = NULL,
+                    labels = c(`Marzo de 2026` = "Marzo de 2026", `Junio de 2026` = "Junio de 2026")) +
+  scale_color_manual(values = c(`Marzo de 2026` = "#6b7280", `Junio de 2026` = COL$ink), guide = "none") +
+  scale_x_continuous(limits = c(0, 104), breaks = seq(0, 100, 20), expand = expansion(mult = c(0, 0))) +
+  labs(x = "Alojamientos completos de Airbnb por cada 1,000 viviendas", y = NULL) +
+  tema + theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(color = COL$ink, size = 7.6, lineheight = 1.05, hjust = 0),
+               axis.line.x = element_line(color = "#9ca3af", linewidth = .3), legend.key.spacing.x = unit(10, "pt"))
+png(file.path("presentacion/figuras", "r09_vivienda.png"), width = 6.9, height = 3.2, units = "in", res = 300, type = "cairo")
+grid::grid.newpage()
+g_dos_r <- g_dos   # en el reporte el mapa es más angosto: se recorren los rótulos que se salen o se enciman
+g_dos_r$layers[[4]]$data <- rot_v |> mutate(x = case_when(alcaldia == "Miguel Hidalgo" ~ x + .022, alcaldia == "Venustiano Carranza" ~ x + .012, TRUE ~ x),
+                                            y = ifelse(alcaldia == "Venustiano Carranza", y - .008, y))
+print(g_dos_r + theme(plot.margin = margin(0, 0, 0, 0)), vp = grid::viewport(x = 0, y = 0, width = .37, height = 1, just = c(0, 0)))
+print(f9r, vp = grid::viewport(x = .38, y = .04, width = .62, height = .92, just = c(0, 0)))
+invisible(dev.off()); cat("ok r09_vivienda\n")
 
 writeBin(charToRaw(enc2utf8(as.character(toJSON(cifras, auto_unbox = TRUE, digits = 4, pretty = TRUE, dataframe = "rows")))), "presentacion/cifras.json")
 cat("listo\n")

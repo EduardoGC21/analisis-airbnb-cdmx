@@ -337,23 +337,9 @@ P.append(lamina(
 # 11 · ¿Y la vivienda? El Mundial se ve junto al estadio, pero donde Airbnb compite con la vivienda es el centro
 E3 = R["viv_estadio"][0] if isinstance(R["viv_estadio"], list) else R["viv_estadio"]
 _viv = sum(b["viviendas"] for b in R["bandas"])
-FILAS_V = [  # nombre, detalle, marzo y junio por cada 100 viviendas, colores oscuro y claro
-    ("Centro", f"las {VM['zonas']} zonas en rojo · entraron {num(VM['entran'])} anuncios, {VM['ent']:.0f}&nbsp;% del total",
-     100 * VM["comp_mar"] / VM["viviendas"], 100 * VM["comp_jun"] / VM["viviendas"], "var(--presion)", "#f0a58f"),
-    ("Junto al estadio", f"a menos de 3&nbsp;km · entraron {num(E3['entran'])} anuncios",
-     100 * E3["comp_mar"] / E3["viviendas"], 100 * E3["comp_jun"] / E3["viviendas"], "var(--oferta)", "#9db6d1"),
-    ("Toda la ciudad", "promedio",
-     100 * sum(b["comp_mar"] for b in R["bandas"]) / _viv, 100 * sum(b["comp_jun"] for b in R["bandas"]) / _viv, "#6b7280", "#cfd3d9"),
-]
-TOPE_V = 10
-
-
-def fila_v(nombre, det, mar, jun, c1, c2):
-    f = (lambda x: f"{x:.0f}") if mar >= 1 else (lambda x: f"{x:.1f}")
-    return (f'<div class="vr"><div class="vr-e"><b>{nombre}</b><span>{det}</span></div>'
-            f'<div class="vr-p"><div style="width:{100 * mar / TOPE_V:.2f}%;background:{c1}"></div>'
-            f'<div style="width:{100 * (jun - mar) / TOPE_V:.2f}%;background:{c2}"></div></div>'
-            f'<b class="vr-n" style="color:{c1}">{f(mar)} → {f(jun)}</b></div>')
+CIUDAD_V = (1000 * sum(b["comp_mar"] for b in R["bandas"]) / _viv, 1000 * sum(b["comp_jun"] for b in R["bandas"]) / _viv)
+EST_V = (1000 * E3["comp_mar"] / E3["viviendas"], 1000 * E3["comp_jun"] / E3["viviendas"])
+CEN_V = (1000 * VM["comp_mar"] / VM["viviendas"], 1000 * VM["comp_jun"] / VM["viviendas"])
 
 
 P.append(lamina(
@@ -361,7 +347,7 @@ P.append(lamina(
     f"""<div class="viv relleno">{figura('fig:f11_mapa_lamina', 1300)}
   <div class="viv-d">
     {figura('fig:f11_barras_lamina', 1700, 'fig viv-g')}
-    <p class="viv-c">Junto al estadio, Airbnb se duplicó, pero sigue siendo menos de 1 de cada 100 viviendas.
+    <p class="viv-c">Junto al estadio, Airbnb se duplicó, pero son {EST_V[1]:.0f} por cada 1,000 viviendas, menos que el promedio de la ciudad ({CIUDAD_V[1]:.0f}).
       En el centro ya era 1 de cada {VM['uno_mar']:.0f} y ahí llegó la mitad de lo nuevo: es ahí donde la renta corta compite con quien vive en la zona.</p>
   </div>
 </div>{sello(455, 843)}""",
@@ -425,6 +411,11 @@ P.append(lamina(
                 barras_html([("Entraron, a menos de 3 km", 100 * P_NV / mx, f"${num(P_NV)}", "var(--presion)"),
                              ("Ya estaban, a menos de 3 km", 100 * P_YA / mx, f"${num(P_YA)}", "#9ca3af")]),
                 "Mediana por noche. De 6 km en adelante piden lo mismo o menos.")
+    + tarjeta_c("5 · ¿Y la vivienda?", "La presión está en el centro",
+                barras_html([("Centro, junio", 100, f"{CEN_V[1]:.0f}", "var(--presion)"),
+                             ("Junto al estadio, junio", 100 * EST_V[1] / CEN_V[1], f"{EST_V[1]:.0f}", "var(--oferta)"),
+                             ("Promedio de la ciudad", 100 * CIUDAD_V[1] / CEN_V[1], f"{CIUDAD_V[1]:.0f}", "#6b7280")]),
+                f"Airbnb completos por cada 1,000 viviendas. Al centro llegó {VM['ent']:.0f}&nbsp;% de lo nuevo.")
     + "</div>"))
 
 # 14 · El tablero
@@ -437,7 +428,7 @@ paginas = [("m1_mundial", "1 · El Mundial", "Mapa, serie y anillos, 2026 frente
 P.append(lamina(
     "Tablero en Shiny: una página por pregunta",
     '<div class="paginas">' + "".join(f'<figure>{recorte(n, None, 900)}<figcaption><b>{k}</b>{t}</figcaption></figure>' for n, k, t in paginas) + "</div>",
-    pie="La séptima página, Metodología, reúne datos, definiciones, límites y decisiones de diseño."))
+    pie="La séptima página, Metodología, reúne datos, definiciones, límites y decisiones de diseño. Código, datos, tablero y reporte: <span class=\"liga\">github.com/EduardoGC21/analisis-airbnb-cdmx</span>"))
 
 HABLA = len(P)
 

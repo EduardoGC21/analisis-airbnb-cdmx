@@ -157,6 +157,14 @@ VIV <- local({
                 x1000 = 1000 * entran / viviendas, uno_mar = viviendas / comp_mar, uno_jun = viviendas / comp_jun))
 })
 VB <- VIV$por_banda; VB_M <- VB[VB$banda == "Muchos", ]; VB_P <- VB[VB$banda == "Pocos", ]
+# Alojamientos completos por cada 1,000 viviendas en junio: el centro (zonas "Muchos"), junto al estadio (zonas con centro
+# a menos de 3 km) y la ciudad. Mismo cálculo que la lámina 11 y la figura 9 del reporte.
+VIV_JUN <- local({
+  cz <- suppressWarnings(st_coordinates(st_centroid(st_geometry(zonas))))
+  e3 <- st_drop_geometry(zonas)[km_estadio(cz[, 2], cz[, 1]) < 3 & zonas$viviendas > 0, ]
+  c(centro = 1000 * VB_M$comp_jun / VB_M$viviendas, estadio = 1000 * sum(e3$completos) / sum(e3$viviendas),
+    ciudad = 1000 * sum(VB$comp_jun) / sum(VB$viviendas))
+})
 
 # ================================================================ mapa
 ROTULOS <- local({
@@ -793,7 +801,12 @@ server <- function(input, output, session) {
       hallazgo("4 · ¿Cuánto piden?", sprintf("Cerca del estadio piden %s más", pct(c1$dif)),
                barras(list(et = "Nuevos o reaparecen, a menos de 3 km", v = 100 * c1$`med_Nuevos o reaparecen` / mx, txt = pesos(c1$`med_Nuevos o reaparecen`), col = COL$presion),
                       list(et = "Ya estaban, a menos de 3 km", v = 100 * c1$`med_Ya estaban` / mx, txt = pesos(c1$`med_Ya estaban`), col = COL$gris)),
-               "Mediana por noche. De 6 km en adelante piden lo mismo o menos.", "precio", "Cuánto piden"))
+               "Mediana por noche. De 6 km en adelante piden lo mismo o menos.", "precio", "Cuánto piden"),
+      hallazgo("5 · ¿Y la vivienda?", "La presión está en el centro",
+               barras(list(et = "Centro, junio", v = 100, txt = num(VIV_JUN[["centro"]]), col = COL$presion),
+                      list(et = "Junto al estadio, junio", v = 100 * VIV_JUN[["estadio"]] / VIV_JUN[["centro"]], txt = num(VIV_JUN[["estadio"]]), col = COL$oferta),
+                      list(et = "Promedio de la ciudad", v = 100 * VIV_JUN[["ciudad"]] / VIV_JUN[["centro"]], txt = num(VIV_JUN[["ciudad"]]), col = COL$gris)),
+               sprintf("Airbnb completos por cada 1,000 viviendas. Al centro llegó %s de lo nuevo.", pct(VB_M$entran_pct)), "vivienda", "Vivienda"))
   })
 }
 
