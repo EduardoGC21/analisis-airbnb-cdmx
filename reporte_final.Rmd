@@ -1,7 +1,10 @@
 ---
 title: "Airbnb en la CDMX y el Mundial 2026: ¿cuánto creció la renta corta y qué significa para la vivienda?"
 author: "Equipo 3: Braulio César, Rafael Harry Gomar, Eduardo García, Tania Hernández"
-date: "29 de noviembre de 2026"
+date: |
+  | 29 de noviembre de 2026
+  | Repositorio: <https://github.com/EduardoGC21/analisis-airbnb-cdmx>
+urlcolor: NavyBlue
 lang: es
 output:
   pdf_document:
