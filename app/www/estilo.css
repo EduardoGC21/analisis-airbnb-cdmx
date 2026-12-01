@@ -281,4 +281,8 @@ table.dataTable { margin-top: 0 !important; }
 .hallazgos-2 .mb-v { font-size: 1.1rem; }
 .hallazgos-2 .mb-fila { grid-template-columns: 1fr 80px; }
 .hallazgos-2 .h-dec { margin: 0; font-size: .92rem; }
-@media (max-width: 900px) { .hallazgos.hallazgos-2 { grid-template-columns: 1fr; } }
+/* cinco hallazgos: tres arriba y dos abajo, como la lámina de conclusiones */
+.hallazgos.hallazgos-2 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.hallazgos-2 .hallazgo-c:nth-child(-n+3) { grid-column: span 2; }
+.hallazgos-2 .hallazgo-c:nth-child(n+4) { grid-column: span 3; }
+@media (max-width: 900px) { .hallazgos.hallazgos-2 { grid-template-columns: 1fr; } .hallazgos-2 .hallazgo-c { grid-column: auto !important; } }

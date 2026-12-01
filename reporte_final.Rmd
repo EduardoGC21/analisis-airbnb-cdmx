@@ -1,76 +1,48 @@
 ---
-title: "Airbnb en la CDMX y el Mundial 2026: ¿dónde sumar inventario para un evento grande?"
+title: "Airbnb en la CDMX y el Mundial 2026: ¿cuánto creció la renta corta y qué significa para la vivienda?"
 author: "Equipo 3: Braulio César, Rafael Harry Gomar, Eduardo García, Tania Hernández"
-date: "29 de noviembre de 2026"
+date: |
+  | 29 de noviembre de 2026
+  | Repositorio: <https://github.com/EduardoGC21/analisis-airbnb-cdmx>
+urlcolor: NavyBlue
 lang: es
 output:
   pdf_document:
     latex_engine: pdflatex
 geometry: "left=1.8cm,right=1.8cm,top=1.5cm,bottom=1.5cm"
 fontsize: 11pt
+header-includes:
+  - \newcommand{\bloque}{\par\noindent\begin{minipage}{\linewidth}\setlength{\parskip}{6pt plus 2pt}}
+  - \newcommand{\finbloque}{\end{minipage}\par\medskip}
 ---
 
 ```{r setup, include=FALSE}
-knitr::knit_hooks$set(crop = knitr::hook_pdfcrop)
-knitr::opts_chunk$set(dev = "png", crop = TRUE,
-                      echo = FALSE, message = FALSE, warning = FALSE,
-                      fig.align = "center", fig.width = 6.9, dpi = 200,
-                      out.width = "100%")
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.align = "center", out.width = "100%")
+# Las figuras son las mismas de la presentación y salen de presentacion/figuras.R (versiones r01 a r09, sin título:
+# aquí el título va en el texto y la explicación en el pie). No van en git: si faltan, se generan antes de compilar.
+FIG <- "presentacion/figuras"
+if (!file.exists(file.path(FIG, "r09_vivienda.png")))
+  system2(file.path(R.home("bin"), "Rscript"), c("--vanilla", "presentacion/figuras.R"))
+fig <- function(nombre) knitr::include_graphics(file.path(FIG, paste0(nombre, ".png")))
 ```
 
 ```{r librerias}
 library(dplyr)
-library(tidyr)
-library(ggplot2)
-library(scales)
 library(sf)
-library(patchwork)
-library(ggrepel)
-library(igraph)
-library(ggraph)
 library(jsonlite)
 ```
 
 ```{r estilo}
-INK <- "#202833"; MUTED <- "#687482"; ACCENT <- "#385B80"; MID <- "#A7B2BF"
-PALE <- "#DDE3EA"; GRID <- "#E7EBEF"; ROJO <- "#B5483A"; ROJO_CLARO <- "#E0A196"; UNKNOWN <- "#EDEEF0"
 ANILLOS <- c("0 a 3 km", "3 a 6 km", "6 a 10 km", "10 a 15 km", "más de 15 km")
-COL_ANILLO <- setNames(c(ROJO, "#385B80", "#6F8BAA", "#A3B4C8", "#C9D3DF"), ANILLOS)
-PROFILE_COL <- c(A = "#416B9A", B = "#2D8C82", C = "#C3A052",
-                 D = "#BE7468", E = "#8D7BA8", F = "#7C946E")
-
-theme_set(
-  theme_minimal(base_size = 10) +
-    theme(panel.grid.minor = element_blank(),
-          panel.grid.major = element_line(color = GRID),
-          axis.title = element_text(color = MUTED, size = 9),
-          axis.text = element_text(color = INK),
-          legend.title = element_text(size = 9, color = INK),
-          legend.text = element_text(size = 8.5, color = INK),
-          legend.position = "top",
-          plot.margin = margin(4, 10, 4, 4))
-)
-
 leer   <- function(ruta, enc = "UTF-8") read.csv(ruta, stringsAsFactors = FALSE, fileEncoding = enc)
 leer_f <- function(f) read.csv(file.path("datos", f), encoding = "UTF-8", check.names = FALSE)
 fmt <- function(x, d = 0) format(round(x, d), big.mark = ",", nsmall = d, trim = TRUE)
-pct <- function(x, d = 1) paste0(fmt(x, d), " %")
+pct <- function(x, d = 1) paste0(fmt(x, d), " %")
 ```
 
 ```{r datos}
-serie_f  <- leer_f("serie_cortes.csv")
-anillos  <- leer_f("anillos.csv")
-anuncios <- leer_f("anuncios_mar_jun.csv")
-celdas   <- leer_f("celdas_mapa.csv")
 conc     <- leer_f("concentracion.csv")
 clave    <- fromJSON("datos/cifras_clave.json")
-
-aporte  <- leer("datos/aporte_alcaldias_dibujo.csv")
-perfiles <- leer("datos/colores_perfiles.csv")
-indices  <- leer("datos/perfiles_6_indices.csv", "UTF-8-BOM")
-names(indices)[1] <- "perfil"
-nodos <- leer("datos/red_nodos_R.csv")
-pares <- leer("datos/red_pares_R.csv")
 met_red <- read_json("datos/metricas_y_diseno.json")
 met_ter <- read_json("datos/metricas.json")
 
@@ -78,381 +50,268 @@ jun <- clave$anuncios_junio_2026; mar <- clave$anuncios_marzo_2026; jun25 <- cla
 crec_mar <- (jun / mar - 1) * 100
 crec_jun25 <- (jun / jun25 - 1) * 100
 
-precio <- anuncios$`Precio por noche (MXN)`
+# Anillos y precios de marzo y junio de 2026: mismos insumos que el tablero y la presentación (app/datos),
+# para que las cifras coincidan y 2026 se calcule igual que la referencia de 2023.
+mar26_a <- read.csv("app/datos/mundial_marzo.csv.gz", encoding = "UTF-8")
+jun_v   <- read.csv("app/datos/mundial_anuncios.csv.gz", encoding = "UTF-8")
+por_anillo <- function(m, j) data.frame(anillo = ANILLOS,
+                                        marzo = as.numeric(table(factor(m$anillo, ANILLOS))),
+                                        junio = as.numeric(table(factor(j$anillo, ANILLOS)))) %>%
+  mutate(crecimiento_pct = 100 * (junio / marzo - 1))
+anillos <- por_anillo(mar26_a, jun_v)
+precio <- jun_v$precio
 con_precio <- !is.na(precio) & precio > 0
-es_nuevo_reap <- anuncios$Estado %in% c("Nuevo", "Reentra")
-es_ya <- anuncios$Estado == "Permanece"
-cerca3 <- anuncios$Anillo == "0 a 3 km"
-entre3y6 <- anuncios$Anillo == "3 a 6 km"
+es_nuevo_reap <- jun_v$estado %in% c("nuevo", "reaparece")
+es_ya <- jun_v$estado == "permanece"
+cerca3 <- jun_v$anillo == "0 a 3 km"
+entre3y6 <- jun_v$anillo == "3 a 6 km"
 med <- function(m) median(precio[con_precio & m])
 p3_nue <- med(es_nuevo_reap & cerca3); p3_ya <- med(es_ya & cerca3)
 p36_nue <- med(es_nuevo_reap & entre3y6); p36_ya <- med(es_ya & entre3y6)
 
-fuente <- "Fuente: Inside Airbnb, cortes de 2025 y 2026."
+# Referencia sin Mundial: mismas fechas de 2023 (29 de marzo y 27 de junio). Mismos insumos que el tablero.
+mar23_a <- read.csv("app/datos/mundial_marzo_2023.csv.gz", encoding = "UTF-8")
+jun23_a <- read.csv("app/datos/mundial_anuncios_2023.csv.gz", encoding = "UTF-8")
+anillos23 <- por_anillo(mar23_a, jun23_a)
+crec_23 <- 100 * (nrow(jun23_a) / nrow(mar23_a) - 1)
+crec_cerca23 <- anillos23$crecimiento_pct[1]
+entran23 <- sum(jun23_a$estado != "permanece")
+
+# Red de la figura 7: vínculos de 15 cuentas o más en el último corte (mismos datos que el tablero).
+red_a <- readRDS("app/datos/red.rds")$aristas
+red_a <- red_a[red_a$corte == max(red_a$corte) & red_a$cuentas >= 15, ]
 ```
 
 # Resumen
 
-**Pregunta.** Si alguien tuviera que decidir dónde sumar inventario de alojamiento antes de un evento grande, ¿qué dicen los datos de Airbnb en la Ciudad de México alrededor del Mundial de 2026?
+**Pregunta.** Antes del Mundial, ¿cuánto creció la oferta de renta corta en la Ciudad de México, dónde, quién entró, cuánto pide y qué significa para la vivienda? La pregunta toca dos metas de los Objetivos de Desarrollo Sostenible que jalan en sentidos opuestos. La meta 8.9 pide turismo sostenible: el Mundial trae visitantes y la renta corta les da dónde quedarse. La meta 11.1 pide vivienda adecuada y asequible: un departamento que se renta por noche deja de estar disponible para quien vive en la ciudad.
 
-**Respuesta corta.** En tres meses la oferta visible subió `r pct(crec_mar, 0)` (de `r fmt(mar)` a `r fmt(jun)` anuncios), y a menos de 3 km del Estadio Azteca más que se duplicó. En esa zona, los anuncios que no estaban en marzo piden precios más altos que los que ya estaban. Entre los anuncios que aparecen por primera vez en el panel, el 42 % proviene de cuentas con un solo anuncio, frente al 31 % de toda la oferta de junio. La coincidencia con el Mundial es una hipótesis: con estos datos no podemos probar que fue la causa.
+**Respuesta corta.** En tres meses la oferta visible subió `r pct(crec_mar, 0)` (de `r fmt(mar)` a `r fmt(jun)` anuncios). En las mismas fechas de 2023, sin Mundial, subió `r pct(crec_23, 0)`. A menos de 3 km del Estadio Azteca más que se duplicó, contra `r pct(crec_cerca23, 0)` en 2023. Lo que entró son sobre todo anuncios recién creados, sin reseñas y de cuentas con un solo anuncio, y junto al estadio piden más que los que ya estaban. Para la vivienda, la zona del estadio sigue teniendo pocos Airbnb por vivienda; donde la renta corta ya ocupa una parte grande de las casas es el centro, y ahí llegó más de la mitad de lo nuevo. La coincidencia con el Mundial es una hipótesis: con estos datos no podemos probar que fue la causa.
 
-**Datos.** Nueve cortes de Inside Airbnb (cuatro de 2023 y cinco entre junio de 2025 y junio de 2026; de 2024 no hay microdatos), 112 variables de contexto urbano en hexágonos H3 y vivienda del Censo 2020. Son anuncios visibles en cada corte: no hay reservas ni ocupación.
+**Datos.** Nueve cortes de Inside Airbnb (cuatro de 2023 y cinco entre junio de 2025 y junio de 2026; de 2024 no hay microdatos), viviendas habitadas del Censo 2020 y 112 variables de contexto urbano en hexágonos H3. Son anuncios visibles en cada corte: no hay reservas ni ocupación.
 
-**Cómo está organizado el reporte.** Primero contamos cómo armamos los datos. Después seguimos el orden de la historia: el repunte, dónde, quién entró, cuánto piden, el contexto de la ciudad y el cuadro de mando en Shiny. Cerramos con las conclusiones y con lo que haríamos y no sabemos. Debajo de cada gráfica va qué muestra y por qué elegimos ese tipo de gráfica.
+**Cómo está organizado el reporte.** Primero contamos cómo armamos los datos. Después seguimos el orden de la presentación y del cuadro de mando: cuánto creció la oferta, dónde, quién entró, cuánto piden y qué significa para la vivienda. Luego describimos el cuadro de mando en Shiny y cerramos con las conclusiones, lo que haríamos y lo que no sabemos. Debajo de cada gráfica va qué muestra y por qué elegimos ese tipo de gráfica.
 
 # Descripción del trabajo realizado
 
 **De dónde salen los datos.** Usamos nueve cortes de Inside Airbnb para la Ciudad de México. Los cuatro de 2023 vienen de una copia pública en Kaggle y los cinco de junio de 2025 a junio de 2026, del sitio de Inside Airbnb. Cada corte es como una foto de los anuncios visibles ese día. Además usamos 112 variables de contexto urbano agrupadas en hexágonos H3, que son celdas de igual tamaño que cubren la ciudad como un panal, y datos de vivienda del Censo 2020.
 
-**Cómo armamos el panel.** Juntamos los nueve cortes en una sola tabla con una fila por anuncio y por corte, sin nombres, descripciones ni fotos. Para los precios quitamos los valores no positivos y los extremos de cada corte, y dejamos vacío el corte de diciembre de 2025 porque no trae precio.
+**Cómo armamos el panel.** Juntamos los nueve cortes en una sola tabla con una fila por anuncio y por corte, sin nombres, descripciones ni fotos. Para los precios quitamos los valores no positivos y los extremos de cada corte, y dejamos vacío el corte de diciembre de 2025 porque no trae precio. Además, Inside Airbnb cambió la forma de publicar el precio entre septiembre de 2025 y marzo de 2026. Por eso no comparamos precios entre cortes: solo comparamos, dentro del mismo corte de junio de 2026, lo que piden los anuncios que entraron contra los que ya estaban.
 
-**Qué calculamos.** Comparamos el corte del 30 de marzo con el del 15 de junio de 2026. Cada anuncio quedó en uno de cuatro estados. "Permanece" si estaba en los dos cortes y "sale" si estaba en marzo y ya no en junio. "Reentra" si no estaba en marzo pero sí en algún corte anterior, y "nuevo" si nunca lo habíamos visto en el panel. También medimos la distancia en línea recta de cada anuncio al estadio y la agrupamos en cinco anillos (0 a 3, 3 a 6, 6 a 10, 10 a 15 y más de 15 km). Para los mapas juntamos los anuncios en celdas de unos 500 m. El tamaño de la cuenta es cuántos anuncios tiene su anfitrión en junio de 2026.
+**Qué calculamos.** Comparamos el corte del 30 de marzo con el del 15 de junio de 2026 y, como referencia sin Mundial, los cortes del 29 de marzo y el 27 de junio de 2023. Cada anuncio quedó en uno de cuatro estados. "Permanece" si estaba en los dos cortes y "sale" si estaba en marzo y ya no en junio. "Reaparece" si no estaba en marzo pero sí en algún corte anterior, y "nuevo" si nunca lo habíamos visto en el panel. También medimos la distancia en línea recta de cada anuncio al estadio y la agrupamos en cinco anillos (0 a 3, 3 a 6, 6 a 10, 10 a 15 y más de 15 km). Para los mapas juntamos los anuncios en hexágonos H3: zonas de unos 5 km² para ver dónde entraron anuncios y de 0.7 km² para la vivienda. El tamaño de la cuenta es cuántos anuncios tiene su anfitrión en junio de 2026. Para la vivienda sumamos las viviendas habitadas del Censo 2020 de cada hexágono y calculamos cuántos alojamientos completos de Airbnb hay por cada 1,000 viviendas.
 
-**Herramientas.** Preparamos los datos en Python (pandas, geopandas y h3). Hicimos las figuras en R con ggplot2, sf y ggraph, y armamos este reporte con R Markdown. El cuadro de mando está hecho en Shiny, con bslib, Leaflet y DT.
+**Herramientas.** Preparamos los datos en Python (pandas, geopandas y h3). Hicimos las figuras en R con ggplot2 y sf; son las mismas de la presentación (`presentacion/figuras.R`). Armamos este reporte con R Markdown. El cuadro de mando está hecho en Shiny, con bslib, Leaflet y DT. El código, los datos ya procesados, el cuadro de mando, la presentación y este reporte están en el repositorio del equipo: <https://github.com/EduardoGC21/analisis-airbnb-cdmx>.
 
-# 1. El repunte
+# 1. ¿Cuánto creció la oferta?
 
-**Tras caer 14 % en nueve meses, la oferta subió 38 % en solo tres.**
+\bloque
 
-```{r f1, fig.height=3.0}
-s <- serie_f %>%
-  mutate(fecha = as.Date(fecha)) %>%
-  filter(fecha >= as.Date("2025-01-01"))
-meses <- c("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
-s$etq <- paste0(meses[as.integer(format(s$fecha, "%m"))], "\n", format(s$fecha, "%Y"))
+**Tras caer 14 % en nueve meses, la oferta subió 38 % en solo tres. En las mismas fechas de 2023 subió `r pct(crec_23, 0)`.**
 
-ggplot(s, aes(fecha, anuncios)) +
-  geom_hline(yintercept = s$anuncios[1], linetype = "dashed", color = MUTED, linewidth = 0.4) +
-  geom_line(color = ACCENT, linewidth = 1) +
-  geom_line(data = tail(s, 2), color = ROJO, linewidth = 1.4) +
-  geom_point(color = ACCENT, size = 2.4) +
-  geom_point(data = tail(s, 1), color = ROJO, size = 3.2) +
-  geom_text(aes(label = comma(anuncios), vjust = ifelse(anuncios < 25000, 2.1, -1.1)),
-            size = 3.1, color = INK) +
-  scale_x_date(breaks = s$fecha, labels = s$etq, limits = as.Date(c("2025-05-01", "2026-08-01"))) +
-  scale_y_continuous(labels = comma, limits = c(0, 36000), expand = c(0, 0)) +
-  labs(x = NULL, y = "Anuncios")
+```{r f1}
+fig("r01_serie")
 ```
 
-*Figura 1. Anuncios en cada corte, de junio de 2025 a junio de 2026. La línea punteada es el nivel de junio de 2025. El corte de junio de 2026 es cuatro días después del partido inaugural del Mundial. Fuente: Inside Airbnb.*
+*Figura 1. Anuncios activos en cada corte. En gris, 2023, la referencia sin Mundial; en azul, de junio de 2025 a marzo de 2026; en rojo, el último trimestre. La franja marca 2024, sin datos, y la línea punteada, el partido inaugural del 11 de junio, cuatro días antes del último corte. Fuente: Inside Airbnb.*
 
-**Por qué una línea.** La pregunta es de tendencia, y el tiempo está ordenado: la posición en un eje común es el canal que mejor se compara (Cleveland y McGill). Se pinta de rojo solo el último tramo para dirigir la mirada al repunte. No graficamos 2023, que tuvo entre 24,224 y 26,760 anuncios, porque de 2024 no hay microdatos y la línea quedaría cortada. Contra marzo el aumento es de `r pct(crec_mar)`, pero marzo fue un punto bajo; contra junio de 2025 es de `r pct(crec_jun25)`. Mencionamos las dos para no exagerar.
+\finbloque
 
-\newpage
+**Por qué una línea.** La pregunta es de tendencia, y el tiempo está ordenado: la posición en un eje común es el canal que mejor se compara (Cleveland y McGill). El eje vertical empieza en cero para no exagerar el salto. Se pinta de rojo solo el último tramo para dirigir la mirada al repunte, y 2023 va en gris porque es contexto. No unimos 2023 con 2025: la franja deja claro que en 2024 no hay datos, en vez de inventar una línea. Contra marzo el aumento es de `r pct(crec_mar)`, pero marzo fue un punto bajo; contra junio de 2025 es de `r pct(crec_jun25)`. Mencionamos las dos para no exagerar. La comparación que más pesa es la de 2023: en el mismo trimestre, sin Mundial, la oferta creció `r pct(crec_23)`.
 
-# 2. Dónde creció
 
-**A menos de 3 km del Estadio Azteca la oferta más que se duplicó; a más de 15 km creció 31 %.**
+# 2. ¿Dónde creció?
 
-```{r f2, fig.height=2.7}
-anillos$anillo <- factor(anillos$anillo, levels = rev(ANILLOS))
-ggplot(anillos, aes(crecimiento_pct, anillo, fill = anillo)) +
-  geom_col(width = 0.65) +
-  geom_text(aes(label = paste0("+", round(crecimiento_pct), " %  (", comma(marzo), " a ", comma(junio), ")")),
-            hjust = -0.05, size = 3.1, color = INK) +
-  scale_fill_manual(values = COL_ANILLO, guide = "none") +     # mismos colores que el mapa de la figura 3
-  scale_x_continuous(limits = c(0, 190), expand = c(0, 0)) +
-  labs(x = "Crecimiento de marzo a junio de 2026 (%)", y = NULL) +
-  theme(panel.grid.major.y = element_blank())
+\bloque
+
+**A menos de 3 km del Estadio Azteca la oferta más que se duplicó; en las mismas fechas de 2023 ese anillo creció `r pct(crec_cerca23, 0)`.**
+
+```{r f2}
+fig("r02_anillos")
 ```
 
-*Figura 2. Crecimiento de anuncios por distancia en línea recta al estadio. Entre paréntesis, anuncios en marzo y en junio. Fuente: Inside Airbnb.*
+*Figura 2. Cambio en el número de anuncios de marzo a junio, por distancia en línea recta al Estadio Azteca. Barra de color: 2026, con Mundial (entre paréntesis, anuncios en marzo y en junio). Barra gris: las mismas fechas de 2023, sin Mundial. Fuente: Inside Airbnb.*
 
-**Por qué barras.** Se comparan cinco categorías ordenadas (anillos de distancia) con una sola medida, y la longitud sobre una escala común es fácil de leer. El anillo cercano va en rojo y los demás en azules que se aclaran al alejarse, para que el contraste sea el mensaje. Son los mismos colores del mapa de la figura 3. El crecimiento relativo fue mayor en el anillo más cercano. En números absolutos, el anillo de 10 a 15 km sumó más anuncios porque partió de una base mayor.
+\finbloque
 
-```{r f3, fig.height=4.8, fig.width=6.9}
-alc_f <- st_read("datos/alcaldias.geojson", quiet = TRUE) %>% st_transform(32614)
-est <- st_sfc(st_point(c(clave$estadio_lon, clave$estadio_lat)), crs = 4326) %>% st_transform(32614)
-anillos_sf <- lapply(c(3, 6, 10, 15), function(r) st_boundary(st_buffer(est, r * 1000))) %>% do.call(c, .)
-cel <- celdas %>%
-  mutate(nuevos_tot = nuevos + reentran) %>% filter(nuevos_tot > 0) %>%
-  st_as_sf(coords = c("celda_lon", "celda_lat"), crs = 4326) %>% st_transform(32614)
-cel$dist_km <- as.numeric(st_distance(cel, est)) / 1000
-cel$anillo <- cut(cel$dist_km, breaks = c(0, 3, 6, 10, 15, Inf), labels = ANILLOS, right = FALSE)
-caja <- st_bbox(alc_f)
+**Por qué barras agrupadas.** Se comparan cinco categorías ordenadas (anillos de distancia) en dos años, y la longitud sobre una escala común es fácil de leer. Los anillos van en orden de distancia y no de mayor a menor, porque son datos ordenados y así deben verse. El anillo cercano va en rojo y los demás en azules que se aclaran al alejarse, los mismos colores del mapa de la figura 3. La barra gris de 2023 da el contexto: en un año sin Mundial ningún anillo creció más de 6 %. En números absolutos, el anillo de 10 a 15 km sumó más anuncios porque partió de una base mayor.
 
-ggplot() +
-  geom_sf(data = alc_f, fill = "#F3F5F7", color = "white", linewidth = 0.4) +
-  geom_sf(data = anillos_sf, color = MUTED, linewidth = 0.35, linetype = "dashed") +
-  geom_sf(data = cel, aes(size = nuevos_tot, color = anillo), alpha = 0.6, shape = 16) +
-  scale_color_manual(values = COL_ANILLO, name = "Distancia al estadio",
-                     guide = guide_legend(override.aes = list(size = 3, alpha = 1), order = 1)) +
-  geom_sf(data = est, shape = 8, color = ROJO, size = 3.5, stroke = 1.1) +
-  annotate("label", x = st_coordinates(est)[1] + 1500, y = st_coordinates(est)[2] - 2500,
-           label = "Estadio Azteca", color = ROJO, fill = alpha("white", 0.85), label.size = 0,
-           size = 3.2, fontface = "bold", hjust = 0) +
-  scale_size_area(max_size = 5.5, breaks = c(5, 20, 60), name = "Nuevos o que\nreaparecen en la celda",
-                  guide = guide_legend(order = 2)) +
-  coord_sf(datum = NA, xlim = c(caja["xmin"], caja["xmax"]), ylim = c(caja["ymin"], caja["ymax"])) +
-  theme(panel.grid.major = element_blank(), axis.text = element_blank(), axis.title = element_blank(),
-        legend.position = "right", legend.justification = "center")
+\bloque
+
+```{r f3}
+fig("r03_mapa_anillos")
 ```
 
-*Figura 3. Dónde aparecieron los anuncios nuevos o que reaparecen en junio de 2026 (los que no estaban en marzo), por celda de unos 500 m. El color es el anillo de distancia al estadio y el tamaño, cuántos anuncios hay en la celda. Los círculos punteados marcan 3, 6, 10 y 15 km. Fuente: Inside Airbnb.*
+*Figura 3. Anuncios que entraron de marzo a junio (estaban en junio y no en marzo): a la izquierda 2023, sin Mundial; a la derecha 2026, con Mundial. Cada círculo es una zona de unos 5 km²: su tamaño es cuántos anuncios entraron ahí y su color, a qué distancia del estadio está. Los dos mapas usan la misma escala. Los círculos punteados marcan 3, 6, 10 y 15 km. Fuente: Inside Airbnb.*
 
-**Por qué un mapa de puntos por celda.** La pregunta es dónde, y la distancia al estadio solo se ve en un mapa. Agrupamos en celdas de 500 m para no dibujar miles de puntos encimados. Cada celda lleva dos datos: su anillo de distancia, que es una categoría y va en color, y el número de anuncios, que va en tamaño. Usamos los mismos colores de la figura 2 para que se lean juntas. La mayoría de estos anuncios apareció en el centro, que cae entre 10 y 15 km del estadio, pero el aumento relativo fue mayor en el anillo rojo.
+\finbloque
 
-\newpage
+**Por qué dos mapas lado a lado.** La pregunta es dónde, y la distancia al estadio solo se ve en un mapa. Poner 2023 junto a 2026, con la misma escala, deja comparar sin leer cifras: en 2023 entraron `r fmt(entran23)` anuncios y casi ninguno junto al estadio; en 2026 entraron `r fmt(clave$nuevos_vs_marzo)` y ahí aparecen círculos rojos grandes. Agrupamos en zonas de unos 5 km² para no dibujar miles de puntos encimados. Cada círculo lleva dos datos: su anillo de distancia, que es una categoría y va en color, y el número de anuncios, que va en tamaño. Usamos los mismos colores de la figura 2 para que se lean juntas. En números absolutos la mayoría entró en el centro, que cae entre 10 y 15 km del estadio, pero el cambio frente a 2023 es mayor en el anillo rojo.
 
-**Cuatro alcaldías explican `r pct(met_ter$territorio$cuatro_primeras_pct)` del aumento.**
 
-```{r f4, fig.height=2.0}
-aporte <- aporte |> mutate(alcaldia = factor(alcaldia, levels = rev(alcaldia)))
-ggplot(aporte, aes(saldo, alcaldia, fill = principales)) +
-  geom_col(width = 0.7) +
-  geom_text(aes(label = comma(saldo)), hjust = -0.15, size = 3, color = INK) +
-  scale_fill_manual(values = c(`TRUE` = ACCENT, `FALSE` = MID), guide = "none") +
-  scale_x_continuous(labels = comma, expand = expansion(mult = c(0, 0.12))) +
-  labs(x = "Aumento de anuncios entre marzo y junio de 2026", y = NULL)
+\bloque
+
+**Cuatro alcaldías explican `r pct(met_ter$territorio$cuatro_primeras_pct, 0)` del aumento.**
+
+```{r f4}
+fig("r04_alcaldias")
 ```
 
-*Figura 4. Aumento por alcaldía: las cuatro principales y las otras doce juntas. Fuente: Inside Airbnb.*
+*Figura 4. Anuncios en junio menos anuncios en marzo de 2026, por alcaldía. En el mapa, entre más oscuro, más aumentó la alcaldía; el punto rojo es el Estadio Azteca. En las barras, en azul, las cuatro alcaldías que más sumaron. Fuente: Inside Airbnb.*
 
-**Por qué barras ordenadas.** Son pocas categorías con una medida, y las doce alcaldías menores se agrupan en una sola barra gris para no saturar. Cuauhtémoc sola suma `r fmt(met_ter$territorio$cuauhtemoc)` anuncios, más que las otras doce juntas (`r fmt(met_ter$territorio$resto)`). Coyoacán (+73 %) y Tlalpan (+83 %), las dos más cercanas al estadio entre las grandes, son las que más crecen en términos relativos.
+\finbloque
 
-# 3. Quién entró
+**Por qué un mapa con barras ordenadas.** El mapa dice dónde quedan las alcaldías que más sumaron: las cuatro forman un bloque continuo del centro al estadio. Las barras, de mayor a menor, dan la cifra de las dieciséis, porque una longitud se compara mejor que un tono. Las cuatro principales van en azul y las demás en gris para no saturar. Cuauhtémoc sola suma `r fmt(met_ter$territorio$cuauhtemoc)` anuncios, más que las otras doce juntas (`r fmt(met_ter$territorio$resto)`). Coyoacán (+73 %) y Tlalpan (+83 %), las dos más cercanas al estadio entre las grandes, son las que más crecen en términos relativos.
+
+# 3. ¿Quién entró?
+
+\bloque
 
 **Seis de cada diez anuncios que aparecen por primera vez en el panel carecen de reseñas.**
 
-```{r f5, fig.height=2.5}
-res0 <- anuncios %>%
-  filter(Estado != "Sale") %>%
-  group_by(Estado) %>%
-  summarise(n = n(), sin_resenas = mean(Reseñas == 0, na.rm = TRUE) * 100, .groups = "drop") %>%
-  mutate(Estado = factor(Estado, levels = c("Nuevo", "Reentra", "Permanece"),
-                         labels = c("Nunca vistos\nen el panel", "Vuelven a\naparecer", "Ya estaban\nen marzo")))
-ggplot(res0, aes(sin_resenas, Estado, fill = Estado == "Nunca vistos\nen el panel")) +
-  geom_col(width = 0.6) +
-  geom_text(aes(label = paste0(round(sin_resenas), " %   (", comma(n), " anuncios)")),
-            hjust = -0.05, size = 3.1, color = INK) +
-  scale_fill_manual(values = c(`TRUE` = ROJO, `FALSE` = ACCENT), guide = "none") +
-  scale_x_continuous(limits = c(0, 95), expand = c(0, 0)) +
-  labs(x = "Anuncios sin reseñas (%)", y = NULL) +
-  theme(panel.grid.major.y = element_blank())
+```{r f5, out.width="62%"}
+fig("r05_resenas")
 ```
 
-*Figura 5. Porcentaje de anuncios sin ninguna reseña, según su situación frente al corte de marzo de 2026. "Nunca vistos" quiere decir que no aparecen en ningún corte anterior de nuestro panel, que no incluye 2024. Fuente: Inside Airbnb.*
+*Figura 5. Porcentaje de anuncios de junio de 2026 sin ninguna reseña, según su situación frente al corte de marzo; debajo de cada barra, cuántos anuncios tiene el grupo. "Nunca vistos" quiere decir que no aparecen en ningún corte anterior de nuestro panel, que no incluye 2024. Fuente: Inside Airbnb.*
 
-**Por qué barras.** Compara tres grupos en una misma medida. Del total de `r fmt(clave$nuevos_vs_marzo)` anuncios que no estaban en marzo, `r fmt(clave$reentran)` reaparecen y `r fmt(clave$nunca_vistos)` nunca los habíamos visto. El `r pct(clave$nunca_vistos_sin_resenas_pct)` de los anuncios que aparecen por primera vez en el panel carece de reseñas, frente al `r pct(clave$permanecen_sin_resenas_pct)` de los que ya estaban. Es un indicio de que parte de esa oferta podría ser nueva.
+\finbloque
 
-\newpage
+**Por qué barras.** Compara tres grupos en una misma medida; el grupo que nos interesa va en rojo y los otros dos dan la referencia. Del total de `r fmt(clave$nuevos_vs_marzo)` anuncios que no estaban en marzo, `r fmt(clave$reentran)` reaparecen y `r fmt(clave$nunca_vistos)` nunca los habíamos visto. El `r pct(clave$nunca_vistos_sin_resenas_pct)` de los anuncios que aparecen por primera vez en el panel carece de reseñas, frente al `r pct(clave$permanecen_sin_resenas_pct)` de los que ya estaban. Es un indicio de que parte de esa oferta podría ser nueva.
+
+
+\bloque
 
 **Los anuncios nunca vistos vienen más de anfitriones con un solo anuncio que el resto de la oferta.**
 
-```{r f6, fig.height=2.8}
-cc <- conc %>%
-  select(tamano_cuenta, `Toda la oferta de junio` = pct_junio, `Nunca vistos en el panel` = pct_nuevos) %>%
-  pivot_longer(-tamano_cuenta, names_to = "grupo", values_to = "pct") %>%
-  mutate(tamano_cuenta = factor(tamano_cuenta, levels = c("1 anuncio", "2 a 4", "5 a 19", "20 o más")))
-ggplot(cc, aes(tamano_cuenta, pct, fill = grupo)) +
-  geom_col(position = position_dodge(width = 0.75), width = 0.7) +
-  geom_text(aes(label = paste0(round(pct, 1), " %")), position = position_dodge(width = 0.75),
-            vjust = -0.5, size = 3.0, color = INK) +
-  scale_fill_manual(values = c(`Toda la oferta de junio` = PALE, `Nunca vistos en el panel` = ROJO), name = NULL) +
-  scale_y_continuous(limits = c(0, 50), expand = c(0, 0)) +
-  labs(x = "Tamaño de la cuenta (anuncios que tiene en junio de 2026)", y = "% de anuncios") +
-  theme(legend.justification = "left", panel.grid.major.x = element_blank())
+```{r f6, out.width="62%"}
+fig("r06_cuentas")
 ```
 
-*Figura 6. Distribución por tamaño de la cuenta que publica, para toda la oferta de junio de 2026 y para los `r fmt(clave$nunca_vistos)` anuncios nunca vistos en el panel. Fuente: Inside Airbnb.*
+*Figura 6. Reparto por tamaño de la cuenta que publica (cuántos anuncios tiene en junio de 2026). En rojo, los `r fmt(clave$nunca_vistos)` anuncios nunca vistos en el panel; en gris, todos los anuncios de junio. Cada grupo suma 100 %. Fuente: Inside Airbnb.*
 
-**Por qué barras agrupadas.** Queremos comparar dos distribuciones sobre las mismas categorías, y barras lado a lado con un mismo eje permiten ver en cuál categoría se separan. El 41.9 % de los nunca vistos es de cuentas con un solo anuncio, contra 31.3 % en toda la oferta; las cuentas de 20 anuncios o más representan el 16.9 % de los anuncios en ambos grupos.
+\finbloque
 
-```{r red}
-aristas <- pares |> filter(Weight >= 15) |> select(Source, Target, Weight)
-vertices <- nodos |> filter(Mostrada) |> select(Id, Anuncios, Porcentaje_multialcaldia)
-g <- graph_from_data_frame(aristas, directed = FALSE, vertices = vertices)
+**Por qué barras agrupadas.** Queremos comparar dos distribuciones sobre las mismas categorías, y barras lado a lado con un mismo eje permiten ver en cuál categoría se separan. El `r pct(conc$pct_nuevos[conc$tamano_cuenta == "1 anuncio"], 0)` de los nunca vistos es de cuentas con un solo anuncio, contra `r pct(conc$pct_junio[conc$tamano_cuenta == "1 anuncio"], 0)` en toda la oferta; las cuentas de 20 anuncios o más tienen el `r pct(conc$pct_junio[conc$tamano_cuenta == "20 o más"], 0)` de los anuncios en ambos grupos.
 
-archivo_pos <- "datos/posiciones_red.csv"
-if (!file.exists(archivo_pos)) {
-  set.seed(3)
-  l <- scale(layout_with_dh(g), center = TRUE, scale = FALSE)
-  l <- l / max(abs(l)) * 3
-  write.csv(data.frame(Id = V(g)$name, x = round(l[, 1], 3), y = round(l[, 2], 3)),
-            archivo_pos, row.names = FALSE, fileEncoding = "UTF-8")
-}
-pos_df <- leer(archivo_pos)
-pos <- as.matrix(pos_df[match(V(g)$name, pos_df$Id), c("x", "y")])
 
-etq_red <- pos_df |>
-  left_join(data.frame(
-    Id = c("Cuauhtémoc", "Miguel Hidalgo", "Benito Juárez", "Coyoacán", "Álvaro Obregón",
-           "Tlalpan", "Cuajimalpa de Morelos", "Azcapotzalco", "Iztacalco", "Venustiano Carranza"),
-    dx = c(0, 0, 0, 0.2, 0.2, 0, -0.15, 0.15, 0, 0),
-    dy = c(-0.55, 0.5, -0.45, -0.3, 0, 0.3, 0, 0.1, 0.3, -0.3),
-    hj = c(0.5, 0.5, 0.5, 0, 0, 0.5, 1, 0, 0.5, 0.5)), by = "Id")
-
-E(g)$etiqueta <- ifelse(E(g)$Weight >= 90, as.character(E(g)$Weight), "")
-```
+\bloque
 
 **Las cuentas que publican en varias alcaldías conectan sobre todo el centro.**
 
-```{r f7, fig.height=4.2}
-ggraph(g, layout = "manual", x = pos[, 1], y = pos[, 2]) +
-  geom_edge_link(aes(width = Weight, label = etiqueta), color = "#8995A3", alpha = 0.75,
-                 angle_calc = "along", label_dodge = unit(2.2, "mm"),
-                 label_size = 2.8, label_colour = INK) +
-  geom_node_point(aes(size = Anuncios, fill = Porcentaje_multialcaldia),
-                  shape = 21, color = ACCENT, stroke = 0.5) +
-  geom_label(data = etq_red, aes(x + dx, y + dy, label = Id, hjust = hj),
-             inherit.aes = FALSE, size = 3, color = INK, fill = alpha("white", 0.85),
-             linewidth = 0, label.padding = unit(0.6, "mm")) +
-  scale_edge_width(range = c(0.3, 2.4), limits = c(15, 334), breaks = c(15, 100, 300),
-                   name = "Cuentas compartidas") +
-  scale_size_area(max_size = 16, breaks = c(1000, 10000), labels = comma,
-                  name = "Anuncios en la alcaldía") +
-  scale_fill_gradient(low = "#E8EEF5", high = "#1F3F66", limits = c(0, 40),
-                      breaks = c(0, 20, 40), labels = function(x) paste0(x, " %"),
-                      name = "Anuncios de cuentas\nmultialcaldía") +
-  guides(fill = guide_colourbar(barwidth = unit(3, "mm"), barheight = unit(18, "mm"))) +
-  scale_x_continuous(expand = expansion(add = c(1.2, 1.2))) +
-  scale_y_continuous(expand = expansion(add = c(0.6, 0.5))) +
-  theme_graph(base_family = "", plot_margin = margin(4, 4, 4, 4)) +
-  theme(legend.position = "right", legend.key.size = unit(4, "mm"),
-        legend.title = element_text(size = 8, color = INK, margin = margin(b = 3)),
-        legend.text = element_text(size = 7.5, color = INK))
+```{r f7}
+fig("r07_red")
 ```
 
-*Figura 7. Red de alcaldías sin base geográfica. Línea: cuentas con anuncios en ambas alcaldías. Nodo: anuncios; color: porcentaje de anuncios de cuentas multialcaldía. Diez alcaldías y 18 vínculos de 15 cuentas o más. Fuente: Inside Airbnb, 15/06/2026.*
+*Figura 7. Red de alcaldías. Cada línea une dos alcaldías donde las mismas cuentas tienen anuncios: su grosor es el número de cuentas compartidas, y en rojo, con su cifra, van los vínculos de 70 cuentas o más. El tamaño del nodo es cuántos anuncios hay en la alcaldía y su tono, qué parte de ellos es de cuentas que publican en varias alcaldías. Se muestran los `r nrow(red_a)` vínculos de 15 cuentas o más, que unen `r length(unique(c(red_a$desde, red_a$hasta)))` alcaldías. Los nodos van más o menos donde queda cada alcaldía (el norte arriba), pero no es un mapa. Fuente: Inside Airbnb, 15 de junio de 2026.*
 
-**Por qué una red.** La pregunta es qué alcaldías comparten anfitriones, es decir, una relación entre pares, y un mapa o una barra no la muestran. Hay `r fmt(met_red$red$cuentas_multialcaldia)` cuentas con anuncios en varias alcaldías (`r pct(met_red$red$cuentas_pct)` de las cuentas) que manejan `r pct(met_red$red$anuncios_pct)` de los anuncios. El vínculo más fuerte es Cuauhtémoc con Miguel Hidalgo, con `r met_red$red$cuentas_mayor_vinculo` cuentas compartidas. Una cuenta compartida es una cuenta con anuncios en varias alcaldías, no una relación entre personas.
+\finbloque
 
-# 4. Cuánto piden
+**Por qué una red.** La pregunta es qué alcaldías comparten anfitriones, es decir, una relación entre pares, y un mapa o una barra no la muestran. Pusimos cada nodo cerca de donde queda su alcaldía para que el centro se reconozca de inmediato. Hay `r fmt(met_red$red$cuentas_multialcaldia)` cuentas con anuncios en varias alcaldías (`r pct(met_red$red$cuentas_pct)` de las cuentas) que manejan `r pct(met_red$red$anuncios_pct)` de los anuncios. El vínculo más fuerte es Cuauhtémoc con Miguel Hidalgo, con `r met_red$red$cuentas_mayor_vinculo` cuentas compartidas. Una cuenta compartida es una cuenta con anuncios en varias alcaldías, no una relación entre personas.
+
+# 4. ¿Cuánto piden?
+
+\bloque
 
 **La mayor diferencia de medianas se observa a menos de 3 km del estadio (\$`r fmt(p3_nue)` frente a \$`r fmt(p3_ya)`).**
 
-```{r f8, fig.height=3.4}
-pp <- anuncios %>%
-  filter(Estado %in% c("Nuevo", "Reentra", "Permanece"), !is.na(`Precio por noche (MXN)`),
-         `Precio por noche (MXN)` > 0) %>%
-  mutate(grupo = ifelse(Estado == "Permanece", "Ya estaban en marzo", "Nuevos o que reaparecen"),
-         Anillo = factor(Anillo, levels = ANILLOS))
-ggplot(pp, aes(Anillo, `Precio por noche (MXN)`, fill = grupo)) +
-  geom_boxplot(outlier.shape = NA, width = 0.65, color = INK, linewidth = 0.3) +
-  scale_y_log10(labels = dollar_format(prefix = "$", accuracy = 1), breaks = c(300, 600, 1000, 2000, 4000, 8000)) +
-  coord_cartesian(ylim = c(250, 10000)) +
-  scale_fill_manual(values = c(`Ya estaban en marzo` = PALE, `Nuevos o que reaparecen` = ROJO_CLARO), name = NULL) +
-  labs(x = "Distancia al Estadio Azteca", y = "Precio por noche (MXN)") +
-  theme(legend.justification = "left")
+```{r f8}
+fig("r08_precio")
 ```
 
-*Figura 8. Precio por noche de junio de 2026 por distancia al estadio, de los anuncios nuevos o que reaparecen (no estaban en marzo) contra los que ya estaban. La caja cubre del 25 % al 75 % de los anuncios y la línea es la mediana. El eje está en escala logarítmica: de \$1,000 a \$2,000 mide lo mismo que de \$2,000 a \$4,000. Los precios son de lista, no de lo que se pagó. Fuente: Inside Airbnb.*
+*Figura 8. Precio por noche publicado en junio de 2026, por distancia al estadio: en gris, los anuncios que ya estaban en marzo; en rojo, los nuevos o que reaparecen. La caja cubre del 25 % al 75 % de los anuncios, los bigotes van del percentil 10 al 90 y la línea es la mediana, cuyo valor va encima. El eje está en escala logarítmica: de \$1,000 a \$2,000 mide lo mismo que de \$2,000 a \$4,000. Los precios son de lista, no de lo que se pagó. Fuente: Inside Airbnb.*
+
+\finbloque
 
 **Por qué cajas.** Los precios son muy asimétricos, con unos pocos anuncios muy caros, y un promedio los esconde. La caja muestra la mediana y el rango central de cada grupo, y la escala logarítmica evita que unos pocos valores aplasten al resto. Entre 3 y 6 km, los anuncios nuevos o que reaparecen piden una mediana de \$`r fmt(p36_nue)`, frente a \$`r fmt(p36_ya)` de los que ya estaban. En los anillos más allá de 6 km, sus medianas son menores.
 
-\newpage
 
-# 5. El contexto de la ciudad
+# 5. ¿Y la vivienda?
 
-**Seis perfiles de contexto urbano sirven para ubicar en qué tipo de zona cae la oferta.**
+\bloque
 
-```{r datos-hex}
-hex <- st_read("datos/hexagonos_6_perfiles.geojson", quiet = TRUE) |>
-  st_transform(32614)
-alc <- st_read("datos/alcaldias_insideairbnb_2026-06-15.geojson", quiet = TRUE) |>
-  st_transform(32614)
-hex <- hex |>
-  mutate(perfil_f = factor(ifelse(is.na(perfil), "Contexto insuficiente", perfil),
-                           levels = c(LETTERS[1:6], "Contexto insuficiente")))
+**Junto al estadio Airbnb se duplicó, pero sigue siendo poco frente a las viviendas. Donde la renta corta ya ocupa una parte grande de las casas es el centro, y ahí llegó más de la mitad de lo nuevo.**
 
-bb <- st_bbox(hex)
-ancho <- bb["xmax"] - bb["xmin"]; alto <- bb["ymax"] - bb["ymin"]
-etq <- alc |> filter(neighbourhood %in% c("Miguel Hidalgo", "Cuauhtémoc", "Coyoacán")) |>
-  st_point_on_surface()
-etq_xy <- cbind(st_drop_geometry(etq["neighbourhood"]), st_coordinates(etq))
-sx <- bb["xmin"] + 0.02 * ancho; sy <- bb["ymin"] + 0.03 * alto
-nx <- bb["xmin"] + 0.04 * ancho; ny <- bb["ymax"] - 0.03 * alto
-
-capas_mapa <- list(
-  geom_sf(data = alc, fill = NA, color = "#8995A3", linewidth = 0.2, inherit.aes = FALSE),
-  geom_label_repel(data = etq_xy, aes(X, Y, label = neighbourhood), inherit.aes = FALSE,
-                   size = 2.8, color = INK, fill = alpha("white", 0.9),
-                   label.size = 0, min.segment.length = 0, segment.color = "#8995A3",
-                   segment.size = 0.2, seed = 3,
-                   nudge_x = c(-14000, 12000, -12000), nudge_y = c(9000, 12000, -9000)),
-  annotate("segment", x = sx, xend = sx + 10000, y = sy, yend = sy, linewidth = 0.4, color = INK),
-  annotate("text", x = sx + 5000, y = sy + 2500, label = "10 km", size = 2.8, color = INK),
-  annotate("segment", x = nx, xend = nx, y = ny - 9000, yend = ny - 2000, linewidth = 0.3,
-           color = INK, arrow = arrow(length = unit(1.5, "mm"))),
-  annotate("text", x = nx, y = ny, label = "N", size = 2.8, color = INK),
-  coord_sf(datum = NA, expand = FALSE,
-           xlim = c(bb["xmin"] - 0.08 * ancho, bb["xmax"] + 0.12 * ancho),
-           ylim = c(bb["ymin"] - 0.02 * alto, bb["ymax"] + 0.03 * alto)),
-  theme_void(),
-  theme(legend.title = element_text(size = 9, color = INK),
-        legend.text = element_text(size = 8.5, color = INK),
-        plot.margin = margin(0, 0, 0, 0))
-)
+```{r datos-vivienda}
+# Mismo cálculo que el tablero (página Vivienda) y la lámina 11 de la presentación (presentacion/figuras.R).
+sf_use_s2(FALSE)
+zonas_v <- readRDS("app/datos/zonas.rds")
+alc_v   <- readRDS("app/datos/alcaldias.rds")
+EST <- c(lng = -99.1505, lat = 19.3029)
+km_e <- function(x, y) 6371 * 2 * asin(sqrt(sin((y - EST[["lat"]]) * pi / 360)^2 +
+  cos(y * pi / 180) * cos(EST[["lat"]] * pi / 180) * sin((x - EST[["lng"]]) * pi / 360)^2))
+zdf <- st_drop_geometry(zonas_v)
+cen <- suppressWarnings(st_coordinates(st_centroid(st_geometry(zonas_v))))
+zdf$km_est <- km_e(cen[, 1], cen[, 2])
+ent8 <- jun_v %>% filter(estado != "permanece", !is.na(h3_8), h3_8 != "") %>% count(h3_8, name = "entran")
+# Nivel de cada zona con los completos de MARZO (antes del aumento), en zonas con al menos 200 viviendas.
+zb <- zdf %>% filter(comparable) %>% left_join(ent8, by = "h3_8") %>%
+  mutate(entran = coalesce(entran, 0L), completos_mar = coalesce(completos_mar, 0L),
+         completos = coalesce(completos, 0L), pres_mar = 1000 * completos_mar / viviendas,
+         banda = cut(pres_mar, c(-Inf, 5, 20, Inf), labels = c("Pocos", "Algunos", "Muchos"), right = FALSE))
+centro <- zb %>% filter(banda == "Muchos")
+est3 <- zdf %>% filter(km_est < 3, viviendas > 0) %>%
+  mutate(completos_mar = coalesce(completos_mar, 0L), completos = coalesce(completos, 0L))
+tasa <- function(d, v) 1000 * sum(d[[v]]) / sum(d$viviendas)
+viv <- data.frame(
+  lugar = rep(c("Centro\n(zonas en rojo)", "Junto al estadio\n(a menos de 3 km)", "Toda la ciudad"), 2),
+  mes = rep(c("Marzo de 2026", "Junio de 2026"), each = 3),
+  v = c(tasa(centro, "completos_mar"), tasa(est3, "completos_mar"), tasa(zb, "completos_mar"),
+        tasa(centro, "completos"), tasa(est3, "completos"), tasa(zb, "completos")))
+n_centro <- nrow(centro)
+viv_centro_pct <- 100 * sum(centro$viviendas) / sum(zb$viviendas)
+ent_centro_pct <- 100 * sum(centro$entran) / sum(zb$entran)
+uno_de_centro <- sum(centro$viviendas) / sum(centro$completos_mar)
 ```
 
-```{r f9, fig.height=5.2}
-p_map2 <- ggplot(hex) +
-  geom_sf(aes(fill = perfil_f), color = "white", linewidth = 0.08) +
-  scale_fill_manual(values = c(PROFILE_COL, "Contexto insuficiente" = UNKNOWN),
-                    labels = c(paste(perfiles$perfil, perfiles$nombre), "Contexto insuficiente"),
-                    drop = FALSE, name = "Perfiles urbanos") +
-  capas_mapa
-
-matriz <- indices |>
-  pivot_longer(-perfil, names_to = "indice", values_to = "valor") |>
-  mutate(perfil = factor(perfil, levels = LETTERS[1:6]),
-         indice = factor(indice,
-                         levels = rev(c("indice_act", "indice_cos", "indice_mob",
-                                        "indice_nat", "indice_seg", "indice_vid")),
-                         labels = rev(c("Actividad", "Inmobiliario", "Movilidad",
-                                        "Naturaleza", "Riesgos", "Servicios"))))
-
-p_mat2 <- ggplot(matriz, aes(perfil, indice, fill = valor)) +
-  geom_tile(color = "white", linewidth = 0.5) +
-  geom_text(aes(label = round(valor), color = valor >= 65), size = 2.8) +
-  scale_color_manual(values = c(`TRUE` = "white", `FALSE` = INK), guide = "none") +
-  scale_fill_gradientn(colours = c("#F5F7FA", "#D7E0EC", "#95ABC5", "#3B5E86", "#213E62"),
-                       limits = c(0, 100), guide = "none") +
-  scale_x_discrete(position = "top") +
-  labs(x = NULL, y = NULL, title = "Seis índices por perfil (0 a 100)") +
-  theme(panel.grid = element_blank(), axis.text = element_text(size = 9),
-        plot.title = element_text(size = 9.5, color = INK))
-
-p_map2 + guide_area() + p_mat2 +
-  plot_layout(design = "AB\nAC", guides = "collect", widths = c(1.45, 1), heights = c(1, 1))
+```{r f9}
+fig("r09_vivienda")
 ```
 
-*Figura 9. Mapa de los seis perfiles de contexto urbano (clasificación de 1,002 zonas con 112 variables) y matriz con seis índices de 0 a 100 por perfil. El gris indica contexto insuficiente. Fuentes: Inside Airbnb, Censo 2020 (INEGI) y contexto urbano del proyecto.*
+*Figura 9. Izquierda: en rojo, las `r n_centro` zonas que en marzo de 2026 ya tenían 20 o más alojamientos completos de Airbnb por cada 1,000 viviendas ("el centro"); en azul, las zonas con centro a menos de 3 km del Estadio Azteca, dentro del círculo punteado. Derecha: alojamientos completos por cada 1,000 viviendas en esos dos lugares y en toda la ciudad; la barra gris es marzo y la de color, junio de 2026. Zonas de 0.7 km²; el centro y el promedio de la ciudad cuentan solo las zonas con al menos 200 viviendas habitadas. Fuentes: Inside Airbnb y Censo 2020 (INEGI).*
 
-**Por qué un mapa categórico.** Los perfiles son categorías sin orden, así que usamos un color distinto para cada uno y no una escala de claro a oscuro. La matriz acompaña al mapa para explicar qué tiene cada perfil. Los perfiles se arman solo con variables urbanas; Airbnb no se usó para construirlos, solo para ver después dónde cae. Los índices describen registros, no son una calificación de bienestar.
+\finbloque
+
+**Por qué un mapa categórico con barras.** La pregunta cambia: ya no es dónde creció la oferta, sino dónde ocupa Airbnb una parte grande de la vivienda. Para eso un conteo de anuncios no sirve, porque una zona grande o muy poblada siempre tendrá más; hace falta una tasa, los alojamientos completos por cada 1,000 viviendas. El mapa usa solo dos colores con significado (rojo para el centro y azul para el estadio, los mismos de todo el reporte) y gris para el resto, así se ve de inmediato que son dos lugares distintos. Las barras ponen a los tres lugares sobre el mismo eje, para comparar posiciones y no colores. Clasificamos las zonas con los datos de marzo, antes del aumento, para no usar los mismos anuncios que queremos contar.
+
+Junto al estadio Airbnb se duplicó, de `r fmt(viv$v[viv$mes == "Marzo de 2026"][2], 1)` a `r fmt(viv$v[viv$mes == "Junio de 2026"][2], 1)` por cada 1,000 viviendas, y aun así sigue debajo del promedio de la ciudad (`r fmt(viv$v[viv$mes == "Junio de 2026"][3], 1)`). En el centro ya había 1 alojamiento completo por cada `r fmt(uno_de_centro)` viviendas en marzo. Esas `r n_centro` zonas tienen el `r pct(viv_centro_pct, 0)` de las viviendas de la ciudad, pero ahí llegó el `r pct(ent_centro_pct, 0)` de los anuncios que entraron. Es ahí donde la renta corta compite con quien vive en la zona, y donde hay que vigilar la meta 11.1. Un anuncio no equivale a una vivienda perdida: hablamos de presión, no de desplazamiento.
 
 # 6. El cuadro de mando en Shiny
 
-El cuadro de mando cuenta la misma historia en pestañas, una por punto: "1. El repunte", "2. Dónde", "3. Quién y cuánto", "4. Qué haríamos" y "Datos". Las tres primeras abren con las cifras clave, cada una con su comparación, y el encabezado de cada gráfica dice el hallazgo. Un clic en una alcaldía del mapa la resalta y filtra las gráficas y cifras de "2. Dónde" y "3. Quién y cuánto", además de la tabla de "Datos". Los encabezados de las gráficas filtradas muestran el nombre de la alcaldía. La serie de "1. El repunte" siempre muestra el total de la ciudad.
+El cuadro de mando cuenta la misma historia que este reporte y que la presentación, una página por pregunta: "El Mundial", "Alcaldías", "Quién entró", "Cuánto piden", "Vivienda" y "Conclusiones", más una de "Metodología". Cada página abre con su pregunta, una frase con la respuesta y tres o cuatro cifras clave, cada una con su comparación. Un clic en una alcaldía, en el mapa, en la tabla o en el selector, filtra las cifras y gráficas de la página; un segundo clic regresa a toda la ciudad. En "El Mundial" un selector cambia los mapas y las gráficas entre 2026, con Mundial, y 2023, sin Mundial.
 
 ```{r capturas, results='asis'}
-una <- function(archivo, titulo, tam = "width=100%") {
+una <- function(archivo, tam = "width=100%") {
   ruta <- file.path("capturas", archivo)
   if (file.exists(ruta)) cat("![](", ruta, "){", tam, "}\n\n", sep = "")
   else cat("**[Falta la captura ", archivo, "]**\n\n", sep = "")
 }
 ```
 
+\bloque
+
 ```{r f10, results='asis'}
-una("dashboard_1_repunte.png", "Figura 10. Páginas 1 y 2 del cuadro de mando.", "height=19.5cm")
+una("tablero_1_mundial.png")
 ```
 
-*Figura 10. Cuadro de mando en Shiny, páginas "1. El repunte" (arriba) y "2. Dónde" (abajo), con toda la CDMX. El mapa de Leaflet muestra las celdas y los anillos al estadio; al hacer clic en una alcaldía se actualizan la gráfica de anillos y las cifras.*
+*Figura 10. Página "El Mundial" con Coyoacán elegida en el selector. El mapa de Leaflet muestra dónde entraron anuncios entre marzo y junio, coloreados por anillo de distancia al estadio. Al elegir una alcaldía, en el mapa o en el selector, cambian las cifras, la serie y la gráfica de anillos: Coyoacán creció 73 % en 2026 contra 4 % en 2023.*
+
+\finbloque
+
+\bloque
 
 ```{r f11, results='asis'}
-una("dashboard_2_quien_cuanto.png", "Figura 11. Página 3 del cuadro de mando.", "width=88%")
+una("tablero_2_alcaldias.png")
 ```
 
-*Figura 11. Cuadro de mando en Shiny, página "3. Quién y cuánto", con toda la CDMX. Sus cifras y gráficas usan la alcaldía elegida en el mapa. La página "4. Qué haríamos" es texto y la tabla interactiva (DT) está en la página "Datos", que se filtra con la misma alcaldía; ninguna de las dos aparece en las capturas.*
+*Figura 11. Página "Alcaldías" después de un clic en Coyoacán: el mapa se acerca y muestra el cambio por zona, la barra de la alcaldía se marca en rojo y la tabla interactiva (DT) se puede ordenar por cualquier columna. Un clic en un renglón de la tabla también elige la alcaldía.*
 
-**Qué tipo de cuadro de mando es.** De los tres tipos que vimos en clase (estratégico, analítico y operacional), el nuestro es analítico. Un tablero operacional es como el tablero de un coche: te dice cómo vas en este momento para que reacciones en segundos. El nuestro no necesita eso, porque los datos son cortes cada tres meses. Lo que busca es entender qué pasó y por qué. Por eso compara cada cifra con marzo y con junio de 2025, y deja bajar al detalle de una alcaldía con un clic en el mapa. Lo pensamos para alguien que tiene que decidir dónde sumar inventario, no para quien maneja los anuncios día a día.
+\finbloque
 
-**Por qué varias páginas.** Lo ideal en un cuadro de mando es que todo quepa en una sola pantalla. Aun así, separamos la historia en cuatro páginas y una de datos, porque juntar todas las gráficas en una sola pantalla la saturaría, y ese es uno de los errores más comunes que vimos. Cada página responde una sola pregunta: qué pasó, dónde, quién entró y cuánto piden, y qué haríamos. La alcaldía elegida se conserva al cambiar de página, así que no hay que volver a escogerla.
+**Qué tipo de cuadro de mando es.** De los tres tipos que vimos en clase (estratégico, analítico y operacional), el nuestro es analítico. Un tablero operacional es como el tablero de un coche: te dice cómo vas en este momento para que reacciones en segundos. El nuestro no necesita eso, porque los datos son cortes cada tres meses. Lo que busca es entender qué pasó y dónde, y por eso compara cada cifra con marzo, con 2023 o con el promedio de la ciudad, y deja bajar al detalle de una alcaldía con un clic. Lo pensamos para quien diseña o discute la regulación de la renta corta en la ciudad y las alcaldías: dónde vigilar, sobre quién y cuándo. Con cada corte nuevo de Inside Airbnb se puede repetir el análisis.
 
-**Por qué este orden.** En la entrega del 4 de noviembre el mapa iba en la primera página y la tabla en la segunda. Para el final cambiamos el orden. Primero va el repunte, porque si no sabes que la oferta subió 38 % en tres meses, el mapa no tiene contexto. Después va el mapa con su gráfica, que es donde está la interacción, y la tabla queda al final como consulta. La interacción que pedía esa entrega sigue igual: el clic en una alcaldía cambia la gráfica de anillos, las cifras, las gráficas de la página 3 y la tabla.
+**Por qué varias páginas y en este orden.** Lo ideal en un cuadro de mando es que todo quepa en una sola pantalla. Aun así, separamos la historia en una página por pregunta, porque juntar todas las gráficas en una sola pantalla la saturaría, y ese es uno de los errores más comunes que vimos. El orden sigue el mantra de Shneiderman: primero la vista general (cuánto creció y dónde, en "El Mundial"), luego filtrar con el clic en una alcaldía y, al final, el detalle en la tabla. La primera página cumple lo que pedía la entrega del 4 de noviembre, un mapa de Leaflet cuyo clic modifica la gráfica, y la tabla DT está en la segunda.
 
-**Decisiones de diseño.** Ninguna página tiene más de seis elementos visuales, porque la memoria de trabajo no da para mucho más. Es como tratar de recordar un número de teléfono muy largo de una sola vez. En las páginas 1 a 3 las cifras clave van arriba, que es donde la vista llega primero, y cada una trae su comparación para que no sea un número suelto. El encabezado de cada gráfica dice lo que encontramos y no solo de qué trata, así se puede leer la página de un vistazo. Usamos tres tamaños de letra: el hallazgo en negritas, las gráficas y cifras, y las notas en gris más pequeño. Usamos pocos colores: azul para lo general y rojo para lo que queremos que se vea primero. Un color distinto en medio de otros se nota antes de empezar a leer, igual que una camiseta roja en un grupo vestido de azul. La app está en `app/app.R`.
+**Decisiones de diseño.** Ninguna página tiene más de siete elementos visuales, porque la memoria de trabajo no da para mucho más. Es como tratar de recordar un número de teléfono muy largo de una sola vez. Las cifras clave van arriba, que es donde la vista llega primero. El encabezado de cada gráfica dice lo que encontramos y no solo de qué trata, así se puede leer la página de un vistazo. Usamos un mismo estilo en todo el tablero: líneas para el tiempo, barras horizontales para comparar categorías y mapas para el dónde. Y usamos los mismos colores que en este reporte y en la presentación, cada uno con un significado fijo: rojo para lo que entró o lo que está junto al estadio, azul para la oferta y gris para el contexto y para 2023. Un color distinto en medio de otros se nota antes de empezar a leer, igual que una camiseta roja en un grupo vestido de azul. El detalle de las decisiones está en `app/DISENO.md` y la app, en `app/app.R`.
 
 # 7. Conclusiones
 
@@ -463,24 +322,28 @@ uno_nv  <- conc$pct_nuevos[conc$tamano_cuenta == "1 anuncio"]
 uno_jun <- conc$pct_junio[conc$tamano_cuenta == "1 anuncio"]
 ```
 
-Nuestra pregunta era qué dicen los datos sobre dónde sumar inventario antes de un evento grande. Con lo que vimos, llegamos a cuatro conclusiones.
+Nuestra pregunta era cuánto creció la oferta de renta corta antes del Mundial, dónde, quién entró, cuánto pide y qué significa para la vivienda. Llegamos a cinco conclusiones, una por pregunta.
 
-**La oferta creció de golpe, y en el momento del Mundial.** Tras una caída neta entre junio de 2025 y marzo de 2026, los anuncios visibles subieron `r pct(crec_mar, 0)` en tres meses y quedaron `r pct(crec_jun25, 0)` arriba de junio de 2025 (figura 1). El aumento coincide con el inicio del Mundial, pero con estos datos no podemos decir que el Mundial lo provocó. Puede haber otras razones que no vemos.
+**La oferta creció de golpe, y en el momento del Mundial.** Tras una caída neta entre junio de 2025 y marzo de 2026, los anuncios visibles subieron `r pct(crec_mar, 0)` en tres meses, contra `r pct(crec_23, 0)` en las mismas fechas de 2023 (figura 1). Es el nivel más alto de los nueve cortes. El aumento coincide con el Mundial, pero con estos datos no podemos decir que el Mundial lo provocó.
 
-**El crecimiento fue más fuerte cerca del estadio.** A menos de 3 km la oferta creció `r pct(crec_cerca, 0)`, y a más de 15 km solo `r pct(crec_lejos, 0)` (figuras 2 y 3). En números absolutos el centro sigue sumando más anuncios (figura 4), pero en proporción la zona del estadio cambió mucho más. Para quien quiera entrar ahí, eso quiere decir que ya hay bastante competencia nueva.
+**El crecimiento fue más fuerte cerca del estadio.** A menos de 3 km la oferta creció `r pct(crec_cerca, 0)`, contra `r pct(crec_cerca23, 0)` en 2023, y a más de 15 km `r pct(crec_lejos, 0)` (figuras 2 y 3). En números absolutos el centro sumó más anuncios: cuatro alcaldías explican `r pct(met_ter$territorio$cuatro_primeras_pct, 0)` del aumento (figura 4).
 
-**Los anuncios que aparecen por primera vez en el panel carecen de reseñas con mayor frecuencia.** El `r pct(clave$nunca_vistos_sin_resenas_pct, 0)` carece de reseñas (figura 5), un indicio de que parte de esa oferta podría ser nueva. El `r pct(uno_nv, 0)` proviene de cuentas con un solo anuncio, frente al `r pct(uno_jun, 0)` de toda la oferta de junio (figura 6).
+**Lo que entró son sobre todo anuncios recién creados y de cuentas pequeñas.** El `r pct(clave$nunca_vistos_sin_resenas_pct, 0)` de los anuncios nunca vistos no tiene reseñas (figura 5). El `r pct(uno_nv, 0)` viene de cuentas con un solo anuncio, frente al `r pct(uno_jun, 0)` de toda la oferta de junio, y las cuentas grandes pesan lo mismo en los dos grupos (figura 6). Aun así, unas pocas cuentas que operan en varias alcaldías tienen casi la cuarta parte de los anuncios y unen el centro (figura 7).
 
-**La mayor brecha de precios de lista se observa a menos de 3 km del estadio.** Los anuncios nuevos o que reaparecen piden una mediana de \$`r fmt(p3_nue)`, frente a \$`r fmt(p3_ya)` de los que ya estaban (figura 8). Entre 3 y 6 km la diferencia es menor y, en los anillos más allá de 6 km, las medianas de los nuevos o que reaparecen son más bajas.
+**Solo junto al estadio los que entraron piden claramente más.** Su mediana es de \$`r fmt(p3_nue)` por noche, frente a \$`r fmt(p3_ya)` de los que ya estaban (figura 8). De 6 km en adelante piden lo mismo o menos. Es el precio de lista, no el pagado.
+
+**Para la vivienda, lo que hay que vigilar es el centro.** Junto al estadio Airbnb se duplicó, pero sigue debajo del promedio de la ciudad. En el centro ya había 1 alojamiento completo por cada `r fmt(uno_de_centro)` viviendas antes del aumento, y ahí llegó el `r pct(ent_centro_pct, 0)` de lo nuevo (figura 9). El crecimiento más rápido está junto al estadio, pero la presión sobre la vivienda, la de la meta 11.1, está en el centro.
 
 # 8. Qué haríamos y qué no sabemos
 
-**Lo que haríamos.** Para un próximo evento, estudiaríamos primero la zona a menos de 3 km del estadio, donde la oferta visible creció `r pct(crec_cerca, 0)`. Antes de sumar inventario, compararíamos la ocupación y las tarifas efectivamente pagadas en esa zona con las del anillo de 3 a 6 km en fechas comparables. Esa comparación ayudaría a decidir si la demanda justifica añadir alojamiento donde ya creció la oferta.
+**Lo que haríamos.** Separaríamos dos cosas que piden respuestas distintas. Junto al estadio, el aumento parece ligado al evento; ahí revisaríamos el corte de septiembre de 2026 para ver cuántos anuncios se quedan después del torneo. En el centro, donde Airbnb ya ocupa una parte grande de la vivienda, es donde tiene sentido enfocar el registro y los límites a la renta corta, empezando por las `r n_centro` zonas de la figura 9 y por las cuentas que operan en varias alcaldías. El cuadro de mando permite repetir este seguimiento con cada corte nuevo.
 
 **Lo que no sabemos o no podemos decir.**
 
 - Es oferta visible en cada corte, no reservas ni ocupación: no sabemos qué se llenó ni cuánto se pagó.
-- La coincidencia con el Mundial (el corte de junio cae cuatro días después del partido inaugural) es una hipótesis. Sin 2024 no hay otro año con evento para comparar.
+- La relación con el Mundial es una hipótesis. 2023 muestra que en esas fechas la oferta casi no se mueve, pero no hay cortes de 2024 ni otro año con un evento igual, y el corte de junio cae cuatro días después del partido inaugural.
+- Tenemos un solo corte después del aumento. Todavía no sabemos cuántos anuncios se quedan.
 - "Nunca visto" quiere decir que el anuncio no aparece en ningún corte anterior de nuestro panel. Las reseñas aportan un indicio sobre la antigüedad del anuncio. Para fechar su alta haría falta el historial de publicación.
-- La distancia es en línea recta con coordenadas aproximadas del estadio, y Inside Airbnb desplaza las coordenadas unos cientos de metros. Con anillos de kilómetros no cambia la lectura.
-- Los precios son de lista. El corte de diciembre de 2025 no trae precios y 2024 no tiene microdatos; se dejan como vacíos y no se imputan.
+- Un anuncio no es una vivienda perdida, y las viviendas son del Censo 2020. Hablamos de presión sobre la vivienda, no de desplazamiento.
+- La distancia es en línea recta con coordenadas aproximadas del estadio, y Inside Airbnb desplaza las coordenadas unos cientos de metros. Con anillos de kilómetros y zonas de 0.7 km² no cambia la lectura.
+- Los precios son de lista. El corte de diciembre de 2025 no trae precios, Inside Airbnb cambió la forma de publicarlos y 2024 no tiene microdatos; por eso solo comparamos precios dentro de junio de 2026.

@@ -16,9 +16,9 @@ Cada bloque dice qué se ve en la lámina y qué se dice. Las notas aparecen con
 
 **Decir.** La meta 8.9 pide turismo sostenible: el Mundial trae visitantes y la renta corta les da alojamiento. La meta 11.1 pide vivienda adecuada y asequible: un departamento que se renta por noche deja de estar disponible para quien vive aquí. Nuestra pregunta es cuánto creció la oferta antes del Mundial, dónde, quién la publicó, cuánto pide y qué significa para la vivienda.
 
-## 3 · Datos y método
+## 3 · Fuentes y datos
 
-**Ver.** Arriba, las tres fuentes y para qué usamos cada una. En medio, los nueve cortes de Inside Airbnb, el hueco de 2024 y los dos periodos que comparamos, con la fecha del partido inaugural. Abajo, qué cuenta como «entró» y los cinco anillos.
+**Ver.** Las tres fuentes, una por columna: el logo, qué es y su ficha con la unidad, la cobertura y qué usamos de cada una.
 
 **Decir.** Usamos los cortes de Inside Airbnb, el Censo 2020 y 112 variables urbanas. La comparación central es el corte del 30 de marzo contra el del 15 de junio de 2026, y como referencia usamos las mismas fechas de 2023, cuando no había Mundial. Cada anuncio de junio cae en uno de tres grupos: ya estaba en marzo, reaparece porque lo vimos en un corte anterior, o nunca lo habíamos visto. Además medimos su distancia en línea recta al estadio, en cinco anillos.
 
@@ -66,9 +66,9 @@ Cada bloque dice qué se ve en la lámina y qué se dice. Las notas aparecen con
 
 ## 11 · 5 · ¿Y la vivienda? Donde Airbnb compite con la vivienda no es el estadio, es el centro
 
-**Ver.** El mapa tiene dos lugares: en azul, las zonas a menos de 3 km del Estadio Azteca, donde vimos el efecto del Mundial; en rojo, las 41 zonas del centro que en marzo ya tenían más Airbnb. A la derecha, una gráfica de barras: alojamientos completos de Airbnb por cada 100 viviendas en marzo (gris) y en junio (color), para el centro, junto al estadio y el promedio de la ciudad, con el mismo eje.
+**Ver.** El mapa tiene dos lugares: en azul, las zonas a menos de 3 km del Estadio Azteca, donde vimos el efecto del Mundial; en rojo, las 41 zonas del centro que en marzo ya tenían más Airbnb. A la derecha, una gráfica de barras: alojamientos completos de Airbnb por cada 1,000 viviendas en marzo (gris) y en junio (color), para el centro, junto al estadio y el promedio de la ciudad, con el mismo eje.
 
-**Decir.** Hasta aquí vimos que el Mundial se nota junto al estadio. Pero para la vivienda la pregunta es otra: ¿dónde ocupa Airbnb una parte grande de las casas? Junto al estadio, Airbnb se duplicó, de 0.3 a 0.6 por cada 100 viviendas; aun así apenas llega al promedio de la ciudad. En el centro ya eran 7 de cada 100 en marzo, y en junio 9. Ahí llegó más de la mitad de los anuncios que entraron. Entonces el crecimiento más rápido está junto al estadio, pero donde la renta corta compite con quien vive en la zona es el centro, y ahí es donde hay que vigilar la meta 11.1.
+**Decir.** Hasta aquí vimos que el Mundial se nota junto al estadio. Pero para la vivienda la pregunta es otra: ¿dónde ocupa Airbnb una parte grande de las casas? Junto al estadio, Airbnb se duplicó, de 3 a 6 por cada 1,000 viviendas; aun así queda debajo del promedio de la ciudad, que es de 8. En el centro ya eran 72 por cada 1,000 en marzo, y en junio 92. Ahí llegó más de la mitad de los anuncios que entraron. Entonces el crecimiento más rápido está junto al estadio, pero donde la renta corta compite con quien vive en la zona es el centro, y ahí es donde hay que vigilar la meta 11.1.
 
 ## 12 · Limitaciones
 
@@ -78,12 +78,12 @@ Cada bloque dice qué se ve en la lámina y qué se dice. Las notas aparecen con
 
 ## 13 · Conclusiones
 
-**Ver.** Cuatro tarjetas, una por pregunta, cada una con su gráfica.
+**Ver.** Cinco tarjetas, una por pregunta, cada una con su gráfica.
 
-**Decir.** Antes del Mundial la oferta creció 38 por ciento en un trimestre, contra 5 por ciento en 2023. Junto al estadio más que se duplicó. Lo que entró son sobre todo anuncios nuevos, sin reseñas y de cuentas con un solo anuncio. Y cerca del estadio piden 36 por ciento más que los que ya estaban.
+**Decir.** Antes del Mundial la oferta creció 38 por ciento en un trimestre, contra 5 por ciento en 2023. Junto al estadio más que se duplicó. Lo que entró son sobre todo anuncios nuevos, sin reseñas y de cuentas con un solo anuncio. Cerca del estadio piden 36 por ciento más que los que ya estaban. Y para la vivienda, la presión está en el centro: 92 alojamientos completos por cada 1,000 viviendas, contra 6 junto al estadio.
 
 ## 14 · Tablero en Shiny: una página por pregunta
 
 **Ver.** Seis páginas del tablero.
 
-**Decir.** El tablero sigue el mismo orden que esta presentación: El Mundial, Alcaldías, Quién entró, Cuánto piden, Vivienda y Conclusiones. En la primera, el mapa de Leaflet filtra las gráficas y un selector compara 2026 con 2023; en la segunda está la tabla DT. El tablero permite repetir este análisis con cada corte nuevo. Gracias.
+**Decir.** El tablero sigue el mismo orden que esta presentación: El Mundial, Alcaldías, Quién entró, Cuánto piden, Vivienda y Conclusiones. En la primera, el mapa de Leaflet filtra las gráficas y un selector compara 2026 con 2023; en la segunda está la tabla DT. El tablero permite repetir este análisis con cada corte nuevo. El código, los datos, el tablero y el reporte están en el repositorio del equipo, cuya dirección está al pie. Gracias.

@@ -202,6 +202,12 @@ def logo(archivo: str, respaldo: str) -> str:
 FIFA = logo("fifa2026.svg", '<span class="wm wm-fifa">Mundial<br>2026</span>')
 
 
+def sello(x: float, y: float, alto: int = 30) -> str:
+    """El logo del Mundial sobre el punto del Estadio Azteca de un mapa, centrado en (x, y) en px de la lámina (1920 × 1080).
+    Las coordenadas se midieron sobre las figuras actuales: si una figura cambia de recorte o tamaño, hay que volver a medirlas."""
+    return f'<div class="sello-azteca" style="left:{x:.0f}px;top:{y:.0f}px;--alto:{alto}px">{FIFA}</div>'
+
+
 def linea_cortes() -> str:
     """Los nueve cortes de Inside Airbnb sobre una línea; los dos trimestres que se comparan, marcados con su cambio."""
     W, x0, paso, y = 1696, 60, 1576 / 9, 150
@@ -237,6 +243,7 @@ P.append(f"""<section class="slide portada" data-title="Portada">
 </div>
 <figure class="mapa"><img src="{imagen('mapa_mundial', None, 1700)}" alt="">
 <figcaption>Anuncios que entraron entre marzo y junio de 2026, por distancia al Estadio Azteca</figcaption></figure>
+{sello(1386, 948, 68)}
 </section>""")
 
 # 2 · ODS y pregunta
@@ -246,6 +253,8 @@ P.append(lamina(
   <figure class="ods-img"><div class="ods-grid"><div class="ods-t" style="background:#E5243B"><span>1</span><small>Fin de la pobreza</small></div><div class="ods-t" style="background:#DDA63A"><span>2</span><small>Hambre cero</small></div><div class="ods-t" style="background:#4C9F38"><span>3</span><small>Salud y bienestar</small></div><div class="ods-t" style="background:#C5192D"><span>4</span><small>Educación de calidad</small></div><div class="ods-t" style="background:#FF3A21"><span>5</span><small>Igualdad de género</small></div><div class="ods-t" style="background:#26BDE2"><span>6</span><small>Agua limpia y saneamiento</small></div><div class="ods-t" style="background:#FCC30B"><span>7</span><small>Energía asequible y no contaminante</small></div><div class="ods-t on" style="background:#A21942"><span>8</span><small>Trabajo decente y crecimiento económico</small></div><div class="ods-t" style="background:#FD6925"><span>9</span><small>Industria, innovación e infraestructura</small></div><div class="ods-t" style="background:#DD1367"><span>10</span><small>Reducción de las desigualdades</small></div><div class="ods-t on" style="background:#FD9D24"><span>11</span><small>Ciudades y comunidades sostenibles</small></div><div class="ods-t" style="background:#BF8B2E"><span>12</span><small>Producción y consumo responsables</small></div><div class="ods-t" style="background:#3F7E44"><span>13</span><small>Acción por el clima</small></div><div class="ods-t" style="background:#0A97D9"><span>14</span><small>Vida submarina</small></div><div class="ods-t" style="background:#56C02B"><span>15</span><small>Vida de ecosistemas terrestres</small></div><div class="ods-t" style="background:#00689D"><span>16</span><small>Paz, justicia e instituciones sólidas</small></div><div class="ods-t" style="background:#19486A"><span>17</span><small>Alianzas para lograr los objetivos</small></div><div class="ods-t ods-logo"><span>ODS</span><small>Agenda 2030</small></div></div>
     <figcaption>Los 17 Objetivos de Desarrollo Sostenible de la ONU; resaltados el 8 y el 11.</figcaption></figure>
   <div class="ods-texto">
+    <div class="ods-meta ods-mundial"><div class="ods-fifa">{FIFA}</div><div><b>Mundial 2026</b>
+      <p>El 11 de junio, el Estadio Azteca fue sede del partido inaugural.</p></div></div>
     <div class="ods-meta"><span class="ods-n" style="background:#a21942">8</span><div><b>Meta 8.9 · Turismo sostenible</b>
       <p>El Mundial trae visitantes e ingresos; la renta corta les da dónde quedarse.</p></div></div>
     <div class="ods-meta"><span class="ods-n" style="background:#fd9d24">11</span><div><b>Meta 11.1 · Vivienda adecuada y asequible</b>
@@ -254,37 +263,35 @@ P.append(lamina(
 </div>
 """))
 
-# 3 · Datos: a la izquierda las fuentes; a la derecha qué se compara
+# 3 · Fuentes y datos: una columna por fuente, con su logo y la misma ficha
+def ficha(logo_html: str, nombre: str, que: str, filas) -> str:
+    dl = "".join(f"<dt>{a}</dt><dd>{b}</dd>" for a, b in filas)
+    return (f'<div class="fd-c"><div class="fd-logo">{logo_html}</div><b class="fd-n">{nombre}</b>'
+            f'<p class="fd-q">{que}</p><dl>{dl}</dl></div>')
+
+
 P.append(lamina(
-    "Datos y método",
-    f"""<div class="dm relleno">
-  <div class="dm-col">
-    <p class="dm-t">Fuentes</p>
-    <div class="dm-f"><div class="dm-logo">{logo("airbnb.svg", '<span class="wm wm-airbnb">airbnb</span>')}</div>
-      <div><b>Inside Airbnb</b><p>Anuncios publicados: ubicación, tipo, precio, reseñas y cuenta. Nueve cortes, {num(OBS)} observaciones.</p></div></div>
-    <div class="dm-f"><div class="dm-logo">{logo("inegi.png", '<span class="wm wm-inegi">INEGI</span>')}</div>
-      <div><b>Censo 2020, INEGI</b><p>Viviendas habitadas por manzana, sumadas en zonas de 0.7&nbsp;km².</p></div></div>
-    <div class="dm-f"><div class="dm-logo">{logo("cdmx.svg", '<span class="wm wm-cdmx">CDMX</span>')}</div>
-      <div><b>Datos abiertos de la CDMX</b><p>112 variables urbanas por zona, agrupadas en seis perfiles.</p></div></div>
-  </div>
-  <div class="dm-col">
-    <p class="dm-t">Qué comparamos: el mismo trimestre en dos años</p>
-    <div class="dm-c"><b class="dm-n" style="color:#6b7280">+{CREC23:.0f}&nbsp;%</b>
-      <div><b>2023, sin Mundial</b><p>29 de marzo → 27 de junio</p></div></div>
-    <div class="dm-c"><b class="dm-n c-presion">+{CREC:.0f}&nbsp;%</b>
-      <div><b>2026, con Mundial</b><p>30 de marzo → 15 de junio<br>Partido inaugural: 11 de junio</p></div>
-      <div class="dm-fifa">{FIFA}</div></div>
-    <div class="dm-d">
-      <p><b>Entró:</b> está en junio y no estaba en marzo ({num(EST["nuevo"])} nunca vistos y {num(EST["reaparece"])} que reaparecen).</p>
-      <p><b>Anillo:</b> distancia en línea recta al Estadio Azteca.</p>
-    </div>
-  </div>
-</div>""", pie="Inside Airbnb no publicó cortes de la Ciudad de México en 2024; los de 2023 sirven de referencia sin Mundial."))
+    "Fuentes y datos",
+    '<div class="fd relleno">'
+    + ficha(logo("airbnb.svg", '<span class="wm wm-airbnb">airbnb</span>'), "Inside Airbnb",
+            "Los anuncios visibles en Airbnb el día de cada corte.",
+            [("Unidad", "un anuncio en un corte"),
+             ("Cobertura", f"{len(SER)} cortes, 2023 a 2026<br>{num(OBS)} filas"),
+             ("Usamos", "ubicación, tipo, precio, reseñas y anfitrión")])
+    + ficha(logo("inegi.png", '<span class="wm wm-inegi">INEGI</span>'), "Censo 2020, INEGI",
+            "El conteo de población y vivienda de todo el país.",
+            [("Unidad", "manzana"), ("Cobertura", "2020"),
+             ("Usamos", "viviendas habitadas, sumadas en zonas de 0.7&nbsp;km²")])
+    + ficha(logo("cdmx.svg", '<span class="wm wm-cdmx">CDMX</span>'), "Datos abiertos de la CDMX",
+            "El contexto urbano de cada zona de la ciudad.",
+            [("Unidad", "zona de 0.7&nbsp;km²"), ("Cobertura", "1,002 zonas"),
+             ("Usamos", "112 variables urbanas, agrupadas en seis perfiles")])
+    + "</div>"))
 
 # 4 · ¿Cuánto creció?
 P.append(lamina(
     "1 · ¿Cuánto creció la oferta?",
-    f"""<div class="fig-abajo relleno">{figura('fig:f01_serie_historia', 2070)}
+    f"""<div class="mundial-sello">{FIFA}</div><div class="fig-abajo relleno">{figura('fig:f01_serie_historia', 2070)}
 <div class="cifras-f">
   <div><b class="c-presion">+{CREC:.0f}&nbsp;%</b><span>en tres meses: de {num(MAR)} a {num(JUN)} anuncios, entre marzo y junio de 2026</span></div>
   <div><b>+{CREC23:.0f}&nbsp;%</b><span>en las mismas fechas de 2023, sin Mundial</span></div>
@@ -300,13 +307,13 @@ P.append(lamina(
 # 6 · ¿Dónde? alcaldías
 P.append(lamina(
     f"2 · ¿Dónde creció? Cuatro alcaldías suman {TOP4:.0f}&nbsp;% del aumento",
-    f"""<div class="fig-sola relleno">{figura('fig:f04_alcaldias_lamina', 2200)}</div>""",
-    pie="Anuncios en junio menos anuncios en marzo de 2026. El punto rojo marca el Estadio Azteca."))
+    f"""<div class="fig-sola relleno">{figura('fig:f04_alcaldias_lamina', 2200)}</div>{sello(535, 624)}""",
+    pie="Anuncios en junio menos anuncios en marzo de 2026. El logo del Mundial marca el Estadio Azteca."))
 
 # 7 · ¿Dónde? zonas, 2023 frente a 2026
 P.append(lamina(
     "2 · ¿Dónde creció? Zona por zona, 2023 frente a 2026",
-    f"""<div class="fig-sola relleno">{figura('fig:f03_mapa_lamina', 2300)}</div>""",
+    f"""<div class="fig-sola relleno">{figura('fig:f03_mapa_lamina', 2300)}</div>{sello(434, 846)}{sello(1161, 846)}""",
     pie="Cada círculo es una zona de unos 5&nbsp;km²: anuncios de junio que no estaban en marzo. Misma escala en los dos años."))
 
 # 8 · ¿Quién entró?
@@ -330,23 +337,9 @@ P.append(lamina(
 # 11 · ¿Y la vivienda? El Mundial se ve junto al estadio, pero donde Airbnb compite con la vivienda es el centro
 E3 = R["viv_estadio"][0] if isinstance(R["viv_estadio"], list) else R["viv_estadio"]
 _viv = sum(b["viviendas"] for b in R["bandas"])
-FILAS_V = [  # nombre, detalle, marzo y junio por cada 100 viviendas, colores oscuro y claro
-    ("Centro", f"las {VM['zonas']} zonas en rojo · entraron {num(VM['entran'])} anuncios, {VM['ent']:.0f}&nbsp;% del total",
-     100 * VM["comp_mar"] / VM["viviendas"], 100 * VM["comp_jun"] / VM["viviendas"], "var(--presion)", "#f0a58f"),
-    ("Junto al estadio", f"a menos de 3&nbsp;km · entraron {num(E3['entran'])} anuncios",
-     100 * E3["comp_mar"] / E3["viviendas"], 100 * E3["comp_jun"] / E3["viviendas"], "var(--oferta)", "#9db6d1"),
-    ("Toda la ciudad", "promedio",
-     100 * sum(b["comp_mar"] for b in R["bandas"]) / _viv, 100 * sum(b["comp_jun"] for b in R["bandas"]) / _viv, "#6b7280", "#cfd3d9"),
-]
-TOPE_V = 10
-
-
-def fila_v(nombre, det, mar, jun, c1, c2):
-    f = (lambda x: f"{x:.0f}") if mar >= 1 else (lambda x: f"{x:.1f}")
-    return (f'<div class="vr"><div class="vr-e"><b>{nombre}</b><span>{det}</span></div>'
-            f'<div class="vr-p"><div style="width:{100 * mar / TOPE_V:.2f}%;background:{c1}"></div>'
-            f'<div style="width:{100 * (jun - mar) / TOPE_V:.2f}%;background:{c2}"></div></div>'
-            f'<b class="vr-n" style="color:{c1}">{f(mar)} → {f(jun)}</b></div>')
+CIUDAD_V = (1000 * sum(b["comp_mar"] for b in R["bandas"]) / _viv, 1000 * sum(b["comp_jun"] for b in R["bandas"]) / _viv)
+EST_V = (1000 * E3["comp_mar"] / E3["viviendas"], 1000 * E3["comp_jun"] / E3["viviendas"])
+CEN_V = (1000 * VM["comp_mar"] / VM["viviendas"], 1000 * VM["comp_jun"] / VM["viviendas"])
 
 
 P.append(lamina(
@@ -354,10 +347,10 @@ P.append(lamina(
     f"""<div class="viv relleno">{figura('fig:f11_mapa_lamina', 1300)}
   <div class="viv-d">
     {figura('fig:f11_barras_lamina', 1700, 'fig viv-g')}
-    <p class="viv-c">Junto al estadio, Airbnb se duplicó, pero sigue siendo menos de 1 de cada 100 viviendas.
+    <p class="viv-c">Junto al estadio, Airbnb se duplicó, pero son {EST_V[1]:.0f} por cada 1,000 viviendas, menos que el promedio de la ciudad ({CIUDAD_V[1]:.0f}).
       En el centro ya era 1 de cada {VM['uno_mar']:.0f} y ahí llegó la mitad de lo nuevo: es ahí donde la renta corta compite con quien vive en la zona.</p>
   </div>
-</div>""",
+</div>{sello(455, 843)}""",
     pie="Zonas de 0.7&nbsp;km². Centro: 20 o más Airbnb completos por cada 1,000 viviendas en marzo de 2026, antes del aumento. Junto al estadio: zonas con centro a menos de 3&nbsp;km. Viviendas habitadas del Censo 2020. Un anuncio no equivale a una vivienda retirada."))
 
 # 12 · Limitaciones: una tabla sobria, límite · qué implica · qué hicimos
@@ -418,6 +411,11 @@ P.append(lamina(
                 barras_html([("Entraron, a menos de 3 km", 100 * P_NV / mx, f"${num(P_NV)}", "var(--presion)"),
                              ("Ya estaban, a menos de 3 km", 100 * P_YA / mx, f"${num(P_YA)}", "#9ca3af")]),
                 "Mediana por noche. De 6 km en adelante piden lo mismo o menos.")
+    + tarjeta_c("5 · ¿Y la vivienda?", "La presión está en el centro",
+                barras_html([("Centro, junio", 100, f"{CEN_V[1]:.0f}", "var(--presion)"),
+                             ("Junto al estadio, junio", 100 * EST_V[1] / CEN_V[1], f"{EST_V[1]:.0f}", "var(--oferta)"),
+                             ("Promedio de la ciudad", 100 * CIUDAD_V[1] / CEN_V[1], f"{CIUDAD_V[1]:.0f}", "#6b7280")]),
+                f"Airbnb completos por cada 1,000 viviendas. Al centro llegó {VM['ent']:.0f}&nbsp;% de lo nuevo.")
     + "</div>"))
 
 # 14 · El tablero
@@ -430,7 +428,7 @@ paginas = [("m1_mundial", "1 · El Mundial", "Mapa, serie y anillos, 2026 frente
 P.append(lamina(
     "Tablero en Shiny: una página por pregunta",
     '<div class="paginas">' + "".join(f'<figure>{recorte(n, None, 900)}<figcaption><b>{k}</b>{t}</figcaption></figure>' for n, k, t in paginas) + "</div>",
-    pie="La séptima página, Metodología, reúne datos, definiciones, límites y decisiones de diseño."))
+    pie="La séptima página, Metodología, reúne datos, definiciones, límites y decisiones de diseño. Código, datos, tablero y reporte: <span class=\"liga\">github.com/EduardoGC21/analisis-airbnb-cdmx</span>"))
 
 HABLA = len(P)
 

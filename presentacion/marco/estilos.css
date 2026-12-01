@@ -326,6 +326,11 @@ svg .nota-g { font: 600 22px var(--sans); fill: var(--oferta); }
 .ccb-p div { height: 100%; border-radius: 4px; }
 .ccb b { grid-area: v; font: 600 30px/1 var(--sans); text-align: right; white-space: nowrap; }
 
+/* conclusiones: cinco tarjetas, tres arriba y dos abajo */
+.concl { grid-template-columns: repeat(6, 1fr); }
+.concl .cc:nth-child(-n+3) { grid-column: span 2; }
+.concl .cc:nth-child(n+4) { grid-column: span 3; }
+.concl .cc h3 { font-size: 31px; }
 /* conclusiones: la cuadrícula empieza justo debajo del título y llena la lámina */
 .slide:has(.concl) { gap: 30px; padding-top: 72px; padding-bottom: 96px; }
 .concl { margin-top: 0; gap: 26px 30px; }
@@ -554,3 +559,38 @@ svg .nota-g { font: 600 22px var(--sans); fill: var(--oferta); }
 .viv-c { margin: 0; padding-left: 12px; max-width: 900px; }
 .viv .fig.viv-g { height: auto; flex: 0 0 auto; display: block; }
 .viv .fig.viv-g img { width: 100%; height: auto; }
+
+/* ---------- fuentes y datos: una columna por fuente, con la misma ficha */
+.fd { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; }
+.fd-c { padding: 0 56px; border-left: 1px solid #e5e7eb; }
+.fd-c:first-child { padding-left: 0; border-left: 0; }
+.fd-c:last-child { padding-right: 0; }
+.fd-logo { height: 130px; display: flex; align-items: center; margin-bottom: 34px; }
+.fd-c:nth-child(1) .fd-logo img { height: 76px; }
+.fd-c:nth-child(2) .fd-logo img { height: 124px; }
+.fd-c:nth-child(3) .fd-logo img { width: 290px; }
+.fd-n { display: block; font: 600 34px/1.2 var(--sans); color: var(--ink); }
+.fd-q { margin: 10px 0 34px; font: 400 24px/1.4 var(--sans); color: var(--muted); min-height: 68px; }
+.fd dl { margin: 0; display: grid; grid-template-columns: 150px minmax(0, 1fr); row-gap: 18px; }
+.fd dt { font: 500 19px/1.4 var(--sans); color: #6b7280; text-transform: uppercase; letter-spacing: .06em; padding-top: 3px; }
+.fd dd { margin: 0; font: 400 24px/1.35 var(--sans); color: var(--text); }
+
+/* ---------- logo del Mundial: en el mapa de la portada, contexto en la lámina 2 y junto a la línea de la 4 */
+.ods-mundial { align-items: center; padding-bottom: 30px; border-bottom: 1px solid var(--line); }
+.ods-fifa { display: flex; justify-content: center; }
+.ods-fifa img { height: 112px; width: auto; display: block; }
+/* sobre la línea punteada del Mundial de la figura f01, alineado a la derecha con su etiqueta; si cambia la figura, se reajusta */
+.mundial-sello { position: absolute; top: 542px; right: 230px; }
+.mundial-sello img { height: 104px; width: auto; display: block; }
+/* sobre el punto del Estadio Azteca de cada mapa (portada y láminas 6, 7 y 11): construir.py fija la posición y el alto */
+.sello-azteca { position: absolute; transform: translate(-50%, -50%); pointer-events: none; }
+.sello-azteca img { height: var(--alto, 30px); width: auto; display: block; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff); }
+
+/* conclusiones con cinco tarjetas: menos aire para que la última línea quepa en la tarjeta */
+.concl .cc { padding: 24px 34px 22px; gap: 10px; }
+.concl .cc-bar { gap: 8px; }
+.concl .ccb { gap: 4px 18px; }
+.concl .ccb-p { height: 22px; }
+.concl .ccb b { font-size: 26px; }
+.concl .cc-l { font-size: 19px; }
+footer .liga { white-space: nowrap; }
